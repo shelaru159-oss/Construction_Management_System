@@ -35,32 +35,37 @@
   - npm run preview — preview the production build.
   Dependencies listed in vue-app/package.json: vue, vue-router, pinia, axios; development dependencies include vite and @vitejs/plugin-vue.
   # 4. Functional modules
-  4.1 Login, users and administration
+ # 4.1 Login, users and administration
   - Login and account-creation screens are present.
   - Platform administration screen is present.
   - Backend source includes permission services and project-level RBAC middleware.
   - API routes are grouped behind auth:sanctum and use permission middleware for protected operations.
-  4.2 Dashboard
+    
+ # 4.2 Dashboard
   - Company dashboard and project dashboard API routes are defined.
   - Dashboard controller and service source files are included.
   - Frontend home/dashboard page is present.
-  4.3 Project management
+    
+ # 4.3 Project management
   - Project listing and project detail/create/update/delete API routes are defined.
   - Project lifecycle transition endpoint is included.
   - Project membership and project-related master data are represented in the SQL schema.
-  4.4 Schedule and daily progress
+    
+#  4.4 Schedule and daily progress
   - Create tasks and dependencies.
   - Create schedule baselines.
   - Submit and approve progress entries.
   - View schedule summary and overdue tasks.
   - Schedule-management and schedule/DPR frontend pages are included.
-  4.5 Field execution, DPR and measurements
+    
+#  4.5 Field execution, DPR and measurements
   - Create, submit and review Daily Progress Reports (DPRs).
   - Record labour, equipment and activity information for site execution.
   - Record and approve measurement-book entries; revise measurements.
   - Create and resolve field issues.
   - Field-execution frontend and backend controller/service files are included.
-  4.6 BOQ, estimates and budget control
+    
+#  4.6 BOQ, estimates and budget control
   - Create estimates and BOQ lines.
   - Approve and revise estimates.
   - Create project budgets and budget variations.
@@ -68,38 +73,44 @@
   - Check purchase requests against project budget.
   - View budget metrics.
   - BOQ/budget pages and budget-control controller/service are included.
-  4.7 Procurement and inventory
+    
+#  4.7 Procurement and inventory
   - Purchase orders and purchase-order submission.
   - Goods Receipt Notes (GRNs), approval and posting.
   - Stock issue posting, transfers, receiving and reversal.
   - Low-stock listing.
   - Procurement, stores and inventory screens and services are included.
   - StockIssueService.php is described in the repository README as supporting atomic, idempotent stock-issue posting.
-  4.8 Labour and equipment
+    
+  # 4.8 Labour and equipment
   - Attendance sheets with submit/approve workflow.
   - Equipment allocation and equipment expenses.
   - Work orders and approval.
   - Labour/equipment screens and corresponding backend source are included.
-  4.9 Finance, billing and payments
+    
+  # 4.9 Finance, billing and payments
   - Record payments and allocations.
   - Contractor RA bills and approval.
   - Client invoices and receipts.
   - Reverse receipts and record project expenses.
   - Project profitability endpoint.
   - Billing/finance and payment screens are present.
-  4.10 Quality, safety and documents
+    
+#  4.10 Quality, safety and documents
   - Create and approve inspections.
   - Record inspection results and defects.
   - Rectify and close defects.
   - Record safety observations.
   - Store project documents and log document downloads.
   - Quality, safety and document pages are included.
-  4.11 Reports and notifications
+    
+#  4.11 Reports and notifications
   - Reports endpoint and report-export endpoint are defined.
   - Report export jobs and report access logs are represented in the schema.
   - Notifications table is included.
   - Reports pages are present.
-  4.12 Approvals and audit
+    
+#  4.12 Approvals and audit
   - Submit, approve, reject and post approval workflows.
   - Approval matrices, delegations, exceptions and approval records are represented in the schema.
   - Audit logs and master-data change logs are included.
