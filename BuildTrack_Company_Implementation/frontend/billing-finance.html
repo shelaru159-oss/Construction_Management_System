@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Billing & Payments | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="side">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" data-href="home.html">Dashboard</button>
+    <button type="button" data-href="projects.html">Projects</button>
+    <button type="button" data-href="schedule-management.html">Schedule &amp; DPR</button>
+    <button type="button" data-href="field-execution.html">Field Execution</button>
+    <button type="button" data-href="boq-budget.html">BOQ &amp; Budget</button>
+    <button type="button" data-href="procurement-ready.html">Procurement</button>
+    <button type="button" data-href="stores-ready.html">Stores &amp; Stock</button>
+    <button type="button" data-href="labour-equipment-ready.html">Labour &amp; Equipment</button>
+    <button type="button" data-href="contractors-ready.html">Contractors</button>
+    <button type="button" data-href="billing-finance.html">Billing &amp; Payments</button>
+    <button type="button" data-href="quality.html">Quality</button>
+    <button type="button" data-href="safety.html">Safety</button>
+    <button type="button" data-href="documents.html">Documents</button>
+    <button type="button" data-href="reports-ready.html">Reports</button>
+  </nav>
+</div>
+
+<main class="main">
+  <header class="top"><h1>Billing &amp; Payments</h1></header>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="tab active" data-view="ra">RA Bills</button>
+    <button class="tab" data-view="invoice">Client Invoices</button>
+    <button class="tab" data-view="expenses">Project Expenses</button>
+    <button class="tab" data-view="profit">Profitability</button>
+  </div>
+
+  <section class="card" id="ra">
+    <h2>Contractor RA bill</h2>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Project ID</label><input id="raProject" type="number" min="1"></div>
+      <div class="field"><label>Bill number</label><input id="raNo" placeholder="RA-001"></div>
+      <div class="field"><label>Previous certified</label><input id="raPrevious" type="number" min="0"></div>
+      <div class="field"><label>Current amount</label><input id="raCurrent" type="number"></div>
+      <div class="field"><label>Tax</label><input id="raTax" type="number" min="0"></div>
+      <div class="field"><label>Retention</label><input id="raRetention" type="number" min="0"></div>
+      <div class="field"><label>Advance recovery</label><input id="raAdvance" type="number" min="0"></div>
+      <div class="field"><label>Deductions</label><input id="raDeduction" type="number" min="0"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="createRa">Create RA Bill</button></div>
+    <table style="margin-top:16px">
+      <thead><tr><th>Bill</th><th>Cumulative</th><th>Current</th><th>Net</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody id="raRows"><tr><td colspan="7" style="text-align:center;color:#6B7280;padding:24px">No RA bills</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card hidden" id="invoice">
+    <h2>Client invoice</h2>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Project ID</label><input id="invoiceProject" type="number" min="1"></div>
+      <div class="field"><label>Invoice number</label><input id="invoiceNo" placeholder="INV-001"></div>
+      <div class="field"><label>Subtotal</label><input id="invoiceSubtotal" type="number"></div>
+      <div class="field"><label>Tax</label><input id="invoiceTax" type="number" min="0"></div>
+      <div class="field"><label>Discount</label><input id="invoiceDiscount" type="number" min="0"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="createInvoice">Create Invoice</button></div>
+    <table style="margin-top:16px">
+      <thead><tr><th>Invoice</th><th>Subtotal</th><th>Net</th><th>Received</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody id="invoiceRows"><tr><td colspan="6" style="text-align:center;color:#6B7280;padding:24px">No invoices</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card hidden" id="expenses">
+    <h2>Project expense</h2>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Project ID</label><input id="expenseProject" type="number" min="1"></div>
+      <div class="field"><label>Category</label><input id="expenseCategory" placeholder="Expense category"></div>
+      <div class="field"><label>Counterparty</label><input id="expenseCounterparty" placeholder="Counterparty"></div>
+      <div class="field"><label>Date</label><input id="expenseDate" type="date"></div>
+      <div class="field"><label>Amount</label><input id="expenseAmount" type="number" min="0"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="saveExpense">Post Expense</button></div>
+  </section>
+
+  <section class="card hidden" id="profit">
+    <h2>Project profitability</h2>
+    <div class="summary" style="margin-top:12px">
+      <div class="stat"><small>Recognized revenue</small><strong id="revenue">₹0</strong></div>
+      <div class="stat"><small>Incurred cost</small><strong id="cost">₹0</strong></div>
+      <div class="stat"><small>Profitability</small><strong id="profitability">₹0</strong></div>
+      <div class="stat"><small>Cash surplus/deficit</small><strong id="cashResult">₹0</strong></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  var map = {'billing-payments.html':'billing-finance.html','index.html':'home.html','organization.html':'home.html'};
+  file = map[file] || file;
+  document.querySelectorAll('.side .nav button').forEach(function (btn) {
+    var href = btn.getAttribute('data-href');
+    if (href.split('#')[0] === file) btn.classList.add('on');
+    btn.addEventListener('click', function () { window.location.href = href; });
+  });
+  window.API_BASE = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+})();
+</script>
+<script>
+const API = window.API_BASE;
+const bills = [], invoices = [], expenses = [];
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  ['ra','invoice','expenses','profit'].forEach(id => { document.querySelector('#' + id).classList.toggle('hidden', id !== t.dataset.view); });
+});
+document.querySelector('#createRa').onclick = async () => {
+  const projectId = Number(document.querySelector('#raProject').value || prompt('Project ID:') || 0);
+  const no = document.querySelector('#raNo').value.trim();
+  const previous = Number(document.querySelector('#raPrevious').value || 0);
+  const current = Number(document.querySelector('#raCurrent').value || 0);
+  const tax = Number(document.querySelector('#raTax').value || 0);
+  const retention = Number(document.querySelector('#raRetention').value || 0);
+  const advance = Number(document.querySelector('#raAdvance').value || 0);
+  const deduction = Number(document.querySelector('#raDeduction').value || 0);
+  if (!projectId || !no || current < 0) { alert('Enter valid Project ID, bill number and current amount.'); return; }
+  const net = current + tax - retention - advance - deduction;
+  if (net < 0) { alert('Net amount cannot be negative.'); return; }
+  const token = sessionStorage.getItem('cmsApiToken');
+  try {
+    const response = await fetch(API + '/bills', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ projectId, billNo: no, partyName: 'Contractor', billType: 'contractor', amount: current, state: 'draft' }) });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Bill failed');
+    bills.push({ no, cumulative: previous + current, current, net, paid: 0, balance: net, status: 'draft' });
+    renderBills();
+    alert('RA bill created');
+  } catch (e) { alert(e.message); }
+};
+function renderBills() {
+  document.querySelector('#raRows').innerHTML = bills.length
+    ? bills.map(b => `<tr><td>${b.no}</td><td>₹${b.cumulative.toFixed(2)}</td><td>₹${b.current.toFixed(2)}</td><td>₹${b.net.toFixed(2)}</td><td>₹${b.paid.toFixed(2)}</td><td>₹${b.balance.toFixed(2)}</td><td>${b.status}</td></tr>`).join('')
+    : '<tr><td colspan="7" style="text-align:center;color:#6B7280;padding:24px">No RA bills</td></tr>';
+}
+document.querySelector('#createInvoice').onclick = () => {
+  const no = document.querySelector('#invoiceNo').value.trim();
+  const subtotal = Number(document.querySelector('#invoiceSubtotal').value || 0);
+  const tax = Number(document.querySelector('#invoiceTax').value || 0);
+  const discount = Number(document.querySelector('#invoiceDiscount').value || 0);
+  if (!no || subtotal < 0) { alert('Enter valid invoice number and subtotal.'); return; }
+  const net = subtotal + tax - discount;
+  if (net < 0) { alert('Invoice net amount cannot be negative.'); return; }
+  invoices.push({ no, subtotal, net, received: 0, balance: net, status: 'draft' });
+  renderInvoices();
+};
+function renderInvoices() {
+  document.querySelector('#invoiceRows').innerHTML = invoices.length
+    ? invoices.map(i => `<tr><td>${i.no}</td><td>₹${i.subtotal.toFixed(2)}</td><td>₹${i.net.toFixed(2)}</td><td>₹${i.received.toFixed(2)}</td><td>₹${i.balance.toFixed(2)}</td><td>${i.status}</td></tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:#6B7280;padding:24px">No invoices</td></tr>';
+}
+document.querySelector('#saveExpense').onclick = async () => {
+  const projectId = Number(document.querySelector('#expenseProject').value || prompt('Project ID:') || 0);
+  const category = document.querySelector('#expenseCategory').value.trim();
+  const amount = Number(document.querySelector('#expenseAmount').value || 0);
+  const date = document.querySelector('#expenseDate').value;
+  if (!projectId || !category || amount <= 0 || !date) { alert('Enter Project ID, category, date and positive amount.'); return; }
+  const token = sessionStorage.getItem('cmsApiToken');
+  try {
+    const response = await fetch(API + '/finance/records', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ projectId, recordType: 'expense', reference: category, amount, state: 'draft', idempotencyKey: 'expense-' + Date.now() }) });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Expense failed');
+    expenses.push({ category, amount, date });
+    document.querySelector('#cost').textContent = `₹${expenses.reduce((s, e) => s + e.amount, 0).toFixed(2)}`;
+    alert('Expense saved');
+  } catch (e) { alert(e.message); }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quality | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="side">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" data-href="home.html">Dashboard</button>
+    <button type="button" data-href="projects.html">Projects</button>
+    <button type="button" data-href="schedule-management.html">Schedule &amp; DPR</button>
+    <button type="button" data-href="field-execution.html">Field Execution</button>
+    <button type="button" data-href="boq-budget.html">BOQ &amp; Budget</button>
+    <button type="button" data-href="procurement-ready.html">Procurement</button>
+    <button type="button" data-href="stores-ready.html">Stores &amp; Stock</button>
+    <button type="button" data-href="labour-equipment-ready.html">Labour &amp; Equipment</button>
+    <button type="button" data-href="contractors-ready.html">Contractors</button>
+    <button type="button" data-href="billing-finance.html">Billing &amp; Payments</button>
+    <button type="button" data-href="quality.html">Quality</button>
+    <button type="button" data-href="safety.html">Safety</button>
+    <button type="button" data-href="documents.html">Documents</button>
+    <button type="button" data-href="reports-ready.html">Reports</button>
+  </nav>
+</div>
+
+<main class="main">
+  <header class="top"><h1>Quality</h1></header>
+
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="tab active" data-view="inspections">Inspections</button>
+    <button class="tab" data-view="defects">Defects &amp; Reinspection</button>
+  </div>
+
+  <section class="summary">
+    <div class="stat"><small>Total inspections</small><strong id="inspectionCount">0</strong></div>
+    <div class="stat"><small>Passed</small><strong id="passedCount">0</strong></div>
+    <div class="stat"><small>Failed</small><strong id="failedCount">0</strong></div>
+    <div class="stat"><small>Open defects</small><strong id="openDefectCount">0</strong></div>
+  </section>
+
+  <section class="card" id="inspections">
+    <h2>Inspection checklist</h2>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Project ID</label><input id="inspectionProject" type="number" min="1"></div>
+      <div class="field"><label>Location</label><input id="inspectionLocation" placeholder="Location"></div>
+      <div class="field"><label>Date</label><input id="inspectionDate" type="date"></div>
+      <div class="field"><label>Result</label><select id="inspectionResult"><option value="pass">Pass</option><option value="fail">Fail</option><option value="na">N/A</option></select></div>
+      <div class="field"><label>Checklist item</label><input id="inspectionItem" placeholder="Checklist item"></div>
+      <div class="field"><label>Remarks</label><input id="inspectionRemarks" placeholder="Remarks"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="saveInspection">Create Inspection</button>
+    </div>
+    <table style="margin-top:16px">
+      <thead><tr><th>Location</th><th>Date</th><th>Result</th><th>Remarks</th><th>State</th></tr></thead>
+      <tbody id="inspectionRows"><tr><td colspan="5" style="text-align:center;color:#6B7280;padding:24px">No inspections</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card hidden" id="defects">
+    <h2>Defects &amp; reinspection</h2>
+    <table style="margin-top:12px">
+      <thead><tr><th>Defect</th><th>Inspection</th><th>Severity</th><th>State</th><th>Actions</th></tr></thead>
+      <tbody id="defectRows"><tr><td colspan="5" style="text-align:center;color:#6B7280;padding:24px">No defects</td></tr></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+(function () {
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  var map = {'index.html':'home.html','organization.html':'home.html','quality-documents.html':'quality.html','quality-safety.html':'quality.html'};
+  file = map[file] || file;
+  document.querySelectorAll('.side .nav button').forEach(function (btn) {
+    var href = btn.getAttribute('data-href');
+    if (href.split('#')[0] === file) btn.classList.add('on');
+    btn.addEventListener('click', function () { window.location.href = href; });
+  });
+  window.API_BASE = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+})();
+</script>
+<script>
+const API = window.API_BASE;
+const tabs = document.querySelectorAll('.tab');
+const views = ['inspections','defects'];
+tabs.forEach(tab => tab.onclick = () => {
+  tabs.forEach(t => t.classList.toggle('active', t === tab));
+  views.forEach(v => document.querySelector('#' + v).classList.toggle('hidden', v !== tab.dataset.view));
+});
+
+const localInspections = JSON.parse(sessionStorage.getItem('qualityInspections') || '[]');
+const localDefects = JSON.parse(sessionStorage.getItem('qualityDefects') || '[]');
+
+function updateCounts() {
+  document.querySelector('#inspectionCount').textContent = localInspections.length;
+  document.querySelector('#passedCount').textContent = localInspections.filter(i => i.result === 'pass').length;
+  document.querySelector('#failedCount').textContent = localInspections.filter(i => i.result === 'fail').length;
+  document.querySelector('#openDefectCount').textContent = localDefects.filter(d => d.state !== 'closed').length;
+}
+
+function renderInspections() {
+  const rows = document.querySelector('#inspectionRows');
+  rows.innerHTML = localInspections.length
+    ? localInspections.map(i => `<tr><td>${i.location || '—'}</td><td>${i.date || '—'}</td><td><span class="status ${i.result === 'pass' ? 'approved' : i.result === 'fail' ? 'red' : 'draft'}">${i.result}</span></td><td>${i.remarks || '—'}</td><td>${i.state || 'submitted'}</td></tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:#6B7280;padding:24px">No inspections</td></tr>';
+  updateCounts();
+}
+
+function renderDefects() {
+  const rows = document.querySelector('#defectRows');
+  rows.innerHTML = localDefects.length
+    ? localDefects.map((d, index) => `<tr>
+        <td>${d.title}</td><td>${d.inspection || '—'}</td><td>${d.severity || 'high'}</td>
+        <td><span class="status ${d.state === 'closed' ? 'approved' : 'amber'}">${d.state}</span></td>
+        <td><button class="btn secondary" data-rectify="${index}">Rectify</button> <button class="btn secondary" data-close="${index}">Close</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;color:#6B7280;padding:24px">No defects</td></tr>';
+
+  document.querySelectorAll('[data-rectify]').forEach(btn => btn.onclick = () => {
+    const d = localDefects[Number(btn.dataset.rectify)];
+    if (!d) return;
+    d.state = 'in_rectification';
+    sessionStorage.setItem('qualityDefects', JSON.stringify(localDefects));
+    renderDefects(); updateCounts();
+  });
+  document.querySelectorAll('[data-close]').forEach(btn => btn.onclick = () => {
+    const d = localDefects[Number(btn.dataset.close)];
+    if (!d) return;
+    d.state = 'closed';
+    sessionStorage.setItem('qualityDefects', JSON.stringify(localDefects));
+    renderDefects(); updateCounts();
+  });
+  updateCounts();
+}
+
+document.querySelector('#saveInspection').onclick = async () => {
+  const projectId = Number(document.querySelector('#inspectionProject').value || prompt('Project ID:') || 0);
+  const location = document.querySelector('#inspectionLocation').value.trim();
+  const date = document.querySelector('#inspectionDate').value;
+  const result = document.querySelector('#inspectionResult').value;
+  const item = document.querySelector('#inspectionItem').value.trim();
+  const remarks = document.querySelector('#inspectionRemarks').value.trim();
+  if (!projectId || !location || !date || !item) { alert('Project ID, location, date and checklist item are required.'); return; }
+
+  const token = sessionStorage.getItem('cmsApiToken');
+  try {
+    const response = await fetch(API + '/quality/inspection', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ projectId, location, inspectionDate: date, item, result, remarks })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Inspection failed');
+  } catch (e) {
+    // keep local fallback if API unavailable
+  }
+
+  localInspections.push({ location, date, result, remarks, state: 'submitted' });
+  sessionStorage.setItem('qualityInspections', JSON.stringify(localInspections));
+
+  if (result === 'fail') {
+    localDefects.push({ title: 'Inspection defect - ' + location, inspection: date, severity: 'high', state: 'open' });
+    sessionStorage.setItem('qualityDefects', JSON.stringify(localDefects));
+  }
+  renderInspections(); renderDefects();
+  document.querySelector('#inspectionLocation').value = '';
+  document.querySelector('#inspectionItem').value = '';
+  document.querySelector('#inspectionRemarks').value = '';
+  alert('Inspection saved');
+};
+
+renderInspections();
+renderDefects();
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+openapi: 3.0.3
+info:
+  title: Construction Management API
+  version: 1.0.0
+  description: >-
+    Initial contract for the versioned pilot API. The application is starter code;
+    expand this contract alongside each implemented endpoint. All API paths are
+    mounted beneath /api/v1.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Projects
+  - name: Field execution
+  - name: Procurement and inventory
+  - name: Finance
+paths:
+  /projects/{project}/dashboard:
+    get:
+      tags: [Projects]
+      summary: Read authorized project KPIs
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: Project KPIs visible to the authenticated user
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /projects/{project}/dprs:
+    post:
+      tags: [Field execution]
+      summary: Create a daily progress draft
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: DPR fields are defined by the implemented controller validation rules.
+              additionalProperties: true
+      responses:
+        '201':
+          description: Draft created
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /purchase-orders/{po}/submit:
+    post:
+      tags: [Procurement and inventory]
+      summary: Submit a purchase order for approval
+      parameters:
+        - $ref: '#/components/parameters/PurchaseOrderId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Purchase order submitted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /grns/{grn}/post:
+    post:
+      tags: [Procurement and inventory]
+      summary: Post an accepted goods receipt atomically
+      parameters:
+        - $ref: '#/components/parameters/GrnId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Receipt posted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /stock-issues/{issue}/post:
+    post:
+      tags: [Procurement and inventory]
+      summary: Issue material and record project cost atomically
+      parameters:
+        - $ref: '#/components/parameters/StockIssueId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Stock issue posted or idempotent prior result returned
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /ra-bills/{bill}/approve:
+    post:
+      tags: [Finance]
+      summary: Approve and certify a contractor bill
+      parameters:
+        - $ref: '#/components/parameters/RaBillId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Bill approved
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /payments:
+    post:
+      tags: [Finance]
+      summary: Record and allocate a payment
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '201':
+          description: Payment recorded
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Sanctum-issued bearer token; authenticated routes require a valid token.
+  parameters:
+    ProjectId:
+      name: project
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    PurchaseOrderId:
+      name: po
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    GrnId:
+      name: grn
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    StockIssueId:
+      name: issue
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    RaBillId:
+      name: bill
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Required for financial and inventory posting operations in production policy.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+  responses:
+    Unauthorized:
+      description: Missing or invalid authentication credentials
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: Authenticated user lacks tenant, project, or action authorization
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: State conflict, duplicate posting, or failed business invariant
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: validation_failed
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true

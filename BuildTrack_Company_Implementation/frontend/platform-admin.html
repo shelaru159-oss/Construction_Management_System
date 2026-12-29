@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform Administration | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="platform-admin.css">
+</head>
+<body>
+<div class="layout">
+<aside class="side"><div class="brand"><i></i>BuildTrack CMS</div><nav class="nav"><button class="on" data-view="dashboard">Platform Dashboard</button><button data-view="companies">Companies</button><button data-view="create">Create Company</button><button data-view="operations">Platform Operations</button></nav></aside>
+<main class="main"><header class="top"><h1 id="pageTitle">Platform Administration</h1><span class="role">Platform Super Admin</span></header>
+<section class="card view" id="dashboardView"><h2>Platform overview</h2><div class="kpis"><div class="kpi"><small>Total companies</small><strong id="companyCount">0</strong></div><div class="kpi"><small>Active companies</small><strong id="activeCompanyCount">0</strong></div><div class="kpi"><small>Total users</small><strong id="userCount">0</strong></div><div class="kpi"><small>Total projects</small><strong id="projectCount">0</strong></div></div></section>
+<section class="card view" id="companiesView" style="display:none"><h2>Registered companies</h2><table class="table"><thead><tr><th>Company</th><th>Code</th><th>Status</th><th>Users</th><th>Projects</th><th>Action</th></tr></thead><tbody id="companyRows"><tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:24px">Loading companies…</td></tr></tbody></table></section>
+<section class="card view" id="createView" style="display:none"><h2>Create new company</h2><div class="grid"><div class="field"><label>Company name</label><input id="companyName" placeholder="ABC Constructions Pvt. Ltd."></div><div class="field"><label>Company code</label><input id="companyCode" placeholder="ABC"></div><div class="field"><label>Legal name</label><input id="legalName" placeholder="Legal registered name"></div><div class="field"><label>Status</label><select id="companyStatus"><option value="active">Active</option><option value="suspended">Suspended</option></select></div><div class="field"><label>Owner full name</label><input id="ownerName" placeholder="Owner name"></div><div class="field"><label>Owner email</label><input id="ownerEmail" type="email" placeholder="owner@company.com"></div><div class="field"><label>Owner temporary password</label><input id="ownerPassword" type="password" minlength="8" placeholder="Minimum 8 characters"></div></div><div class="error" id="createError"></div><div class="success" id="createSuccess"></div><div class="actions"><button class="btn" id="createCompany">Create Company</button></div></section>
+<section class="card view" id="operationsView" style="display:none"><h2>Platform operations</h2><p style="color:#6B7280;line-height:1.6">Provision companies, assign initial Company Admin / Owner accounts, and monitor platform-wide company, user and project activity.</p></section>
+</main></div>
+<script>
+const API='http://127.0.0.1:3001/api/v1';
+const token=sessionStorage.getItem('cmsApiToken');
+async function api(path,options={}){const response=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token,...(options.headers||{})}});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error?.message||'Request failed');return body}
+function showView(name){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===name));document.querySelectorAll('.view').forEach(v=>v.style.display='none');const map={dashboard:'dashboardView',companies:'companiesView',create:'createView',operations:'operationsView'};document.querySelector('#'+map[name]).style.display='block';if(name==='companies')loadCompanies()}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+async function loadOverview(){try{const d=await api('/platform/overview');document.querySelector('#companyCount').textContent=d.companyCount;document.querySelector('#activeCompanyCount').textContent=d.activeCompanyCount;document.querySelector('#userCount').textContent=d.userCount;document.querySelector('#projectCount').textContent=d.projectCount}catch(e){document.querySelector('#companyCount').textContent='—'}}
+async function loadCompanies() {
+  const rows = document.querySelector('#companyRows');
+  try {
+    const d = await api('/platform/companies');
+    if (!d.data.length) {
+      rows.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:24px">No companies registered</td></tr>';
+      return;
+    }
+    rows.innerHTML = d.data.map((c) => {
+      const active = c.status === 'active';
+      const statusClass = active ? '' : 'suspended';
+      const nextStatus = active ? 'suspended' : 'active';
+      const action = active ? 'Deactivate' : 'Activate';
+      return '<tr>'
+        + '<td>' + c.name + '</td>'
+        + '<td>' + c.code + '</td>'
+        + '<td><span class="status ' + statusClass + '">' + c.status + '</span></td>'
+        + '<td>' + c.user_count + '</td>'
+        + '<td>' + c.project_count + '</td>'
+        + '<td><button class="btn ' + (active ? 'secondary' : '') + '" data-company-status="' + c.id + '" data-status="' + nextStatus + '">' + action + '</button></td>'
+        + '</tr>';
+    }).join('');
+
+    rows.querySelectorAll('[data-company-status]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const id = button.dataset.companyStatus;
+        const status = button.dataset.status;
+        const reason = prompt(status === 'active' ? 'Activation reason (optional):' : 'Deactivation reason:');
+        if (status === 'suspended' && reason !== null && reason.trim() === '') {
+          alert('Please provide a deactivation reason.');
+          return;
+        }
+        try {
+          await api('/platform/companies/' + id + '/status', {
+            method: 'PATCH',
+            body: JSON.stringify({ status: status, reason: reason || null })
+          });
+          await loadCompanies();
+          await loadOverview();
+        } catch (e) {
+          alert(e.message);
+        }
+      });
+    });
+  } catch (e) {
+    rows.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#B91C1C;padding:24px">' + e.message + '</td></tr>';
+  }
+}
+document.querySelector('#createCompany').addEventListener('click',async()=>{const error=document.querySelector('#createError'),success=document.querySelector('#createSuccess');error.style.display='none';success.style.display='none';try{const created=await api('/platform/companies',{method:'POST',body:JSON.stringify({name:document.querySelector('#companyName').value,code:document.querySelector('#companyCode').value,legalName:document.querySelector('#legalName').value,status:document.querySelector('#companyStatus').value,ownerName:document.querySelector('#ownerName').value,ownerEmail:document.querySelector('#ownerEmail').value,ownerPassword:document.querySelector('#ownerPassword').value})});success.textContent='Company '+created.name+' created. Owner: '+created.owner.email;success.style.display='block';document.querySelectorAll('#createView input').forEach(i=>i.value='');loadOverview()}catch(e){error.textContent=e.message;error.style.display='block'}});
+loadOverview();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body.login-page,body.create-account-page{min-height:100vh;font-family:Inter,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;color:#111827;background:linear-gradient(135deg,#184037,#4FB898)}
+body.create-account-page{background:linear-gradient(135deg,#184037,#26A5F0)}
+.login-card,.create-account-page .card{width:min(420px,calc(100% - 32px));background:#fff;border-radius:16px;padding:32px;box-shadow:0 20px 50px rgba(24,64,55,.25);border-top:6px solid #111827}
+.create-account-page .card{width:min(460px,calc(100% - 32px))}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;margin-bottom:8px;color:#111827}
+.brand .logo-mark{width:38px;height:38px;border-radius:9px;display:block}
+.subtitle{color:#6B7280;font-size:13px;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:7px;color:#111827}
+.field input,.field select{width:100%;height:44px;border:1px solid #CBD5E1;border-radius:8px;padding:0 12px;background:#fff;color:#111827}
+.actions{display:flex;gap:10px}
+.create-account-page .btn{flex:1;height:44px;border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit}
+.create-account-page .primary,.login-btn{width:100%;height:44px;border:1px solid #111827;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;margin-top:4px;background:#111827}
+.create-account-page .primary:hover,.login-btn:hover{background:#1F2937}
+.create-account-page .secondary{border:1px solid #CBD5E1;background:#fff;color:#111827}
+.error{display:none;color:#B91C1C;font-size:12px;margin-top:10px}
+.success{display:none;color:#15803D;font-size:12px;margin-top:10px}
+.create-row{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:16px;font-size:13px;color:#64748B}
+.create-link{border:0;background:none;color:#111827;font-weight:700;cursor:pointer;font-family:inherit}
+.copyright{text-align:center;color:#94A3B8;font-size:11px;margin-top:18px}

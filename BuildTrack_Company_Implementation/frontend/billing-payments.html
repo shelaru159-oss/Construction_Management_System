@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Billing & Payments | BuildTrack CMS</title>
+        <link rel="stylesheet" href="theme.css">
+        <link rel="stylesheet" href="module.css">
+        <link rel="stylesheet" href="legacy-module-overrides.css">
+    </head>
+    <body>
+        <aside class="side">
+            <div class="logo"><i></i>BuildTrack CMS</div>
+            <nav class="nav">
+                <button data-page="Dashboard">Dashboard</button>
+                <button data-page="Projects">Projects</button>
+                <button data-page="Schedule & DPR">Schedule &amp; DPR</button>
+                <button data-page="BOQ & Budget">BOQ &amp; Budget</button>
+                <button data-page="Procurement">Procurement</button>
+                <button data-page="Stores & Stock">Stores &amp; Stock</button>
+                <button data-page="Labour & Equipment">Labour &amp; Equipment</button>
+                <button data-page="Contractors">Contractors</button>
+                <button class="on">Billing &amp; Payments</button>
+                <button data-page="Quality & Safety">Quality &amp; Safety</button>
+                <button data-page="Documents">Documents</button>
+                <button data-page="Reports">Reports</button>
+            </nav>
+        </aside>
+        <main class="main">
+            <header class="top">
+                <h1>Billing &amp; Payments</h1>
+            </header>
+            <section class="card">
+                <div class="toolbar">
+                    <h2>Bills, receipts and payments</h2>
+                    <button class="btn">+ Add Bill</button>
+                </div>
+                <div class="empty">No billing records added yet</div>
+            </section>
+        </main>
+        <script>
+            const map={
+                Dashboard:'home.html',
+                Projects:'projects.html',
+                'Schedule & DPR':'schedule-dpr.html',
+                'BOQ & Budget':'boq-budget.html',
+                Procurement:'procurement.html',
+                'Stores & Stock':'stores-stock.html',
+                'Labour & Equipment':'labour-equipment.html',
+                Contractors:'contractors.html',
+                'Quality & Safety':'quality-safety.html',
+                Documents:'documents.html',
+                Reports:'reports.html'
+            };
+            document.querySelectorAll('[data-page]').forEach(b=>
+                b.onclick=()=>location.href=map[b.dataset.page]
+            );
+        </script>
+    </body>
+</html>

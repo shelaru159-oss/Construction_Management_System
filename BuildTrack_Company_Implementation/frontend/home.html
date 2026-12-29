@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="side">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" data-href="home.html">Dashboard</button>
+    <button type="button" data-href="projects.html">Projects</button>
+    <button type="button" data-href="schedule-management.html">Schedule &amp; DPR</button>
+    <button type="button" data-href="field-execution.html">Field Execution</button>
+    <button type="button" data-href="boq-budget.html">BOQ &amp; Budget</button>
+    <button type="button" data-href="procurement-ready.html">Procurement</button>
+    <button type="button" data-href="stores-ready.html">Stores &amp; Stock</button>
+    <button type="button" data-href="labour-equipment-ready.html">Labour &amp; Equipment</button>
+    <button type="button" data-href="contractors-ready.html">Contractors</button>
+    <button type="button" data-href="billing-finance.html">Billing &amp; Payments</button>
+    <button type="button" data-href="quality.html">Quality</button>
+    <button type="button" data-href="safety.html">Safety</button>
+    <button type="button" data-href="documents.html">Documents</button>
+    <button type="button" data-href="reports-ready.html">Reports</button>
+  </nav>
+</div>
+
+<div class="main">
+  <div class="top">
+    <h1>Company Dashboard</h1>
+    <div class="top-actions">
+      <input id="globalSearch" class="srch" type="search" placeholder="Search projects…" aria-label="Search projects">
+      <div class="profile-menu">
+        <button id="profileButton" class="profile-button" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span id="profileAvatar" class="profile-avatar">U</span>
+          <span class="profile-summary"><strong id="profileName">User</strong><small id="profileRole">Role</small></span>
+          <span class="profile-chevron">⌄</span>
+        </button>
+        <div id="profileDropdown" class="profile-dropdown" role="menu">
+          <button id="logoutButton" type="button" role="menuitem">↪ Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <h2>Control every site from one place</h2>
+      <p>Track progress, materials, labour, contractor bills and actual costs across all your projects, with approvals and a full audit trail.</p>
+      <span class="btn" id="newProjectButton" role="button" tabindex="0">+ New Project</span>
+      <span class="btn o" id="pendingApprovalsButton" role="button" tabindex="0">Pending Approvals (0)</span>
+    </div>
+    <div class="hf">
+      Portfolio progress
+      <div style="font-size:28px;font-weight:700;margin-top:6px">0%</div>
+      <div class="bar"><b style="width:0%"></b></div>
+      <div style="margin-top:10px;color:#CBD5E1">0 active · 0 on hold · 0 completed</div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="k"><small>Approved budget</small><div>₹0</div><span>No variations</span></div>
+    <div class="k"><small>Actual cost</small><div>₹0</div><span class="r">0% of budget</span></div>
+    <div class="k"><small>Open commitments</small><div>₹0</div><span>0 open POs</span></div>
+    <div class="k"><small>Vendor dues</small><div>₹0</div><span class="r">0 overdue bills</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Active projects</h3>
+      <table>
+        <thead><tr><th>Project</th><th>Site</th><th>Progress</th><th>Budget</th><th>Status</th></tr></thead>
+        <tbody id="activeProjectsBody">
+          <tr><td colspan="5" style="text-align:center;color:#94A3B8;padding:28px 6px">No active projects</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Needs your action</h3>
+      <div class="it"><span>No pending actions</span><em>—</em></div>
+      <div class="ft">Last refreshed · totals exclude cancelled records</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+  <div class="project-modal-card">
+    <h2 id="projectModalTitle">Create New Project</h2>
+    <div class="project-modal-grid">
+      <label>Project code<input id="newProjectCode" placeholder="PRJ-001"></label>
+      <label>Project name<input id="newProjectName" placeholder="Project name"></label>
+      <label>Location<input id="newProjectLocation" placeholder="City / Site"></label>
+      <label>Approved budget (INR)<input id="newProjectBudget" type="number" min="0" value="0"></label>
+      <label>Status<select id="newProjectStatus"><option value="planned">Planned</option><option value="active">Active</option><option value="on_hold">On Hold</option></select></label>
+      <label>Client name<input id="newProjectClient" placeholder="Client name"></label>
+      <label>Mobile number<input id="newProjectMobile" type="tel" placeholder="Mobile number"></label>
+      <label>Start date<input id="newProjectStartDate" type="date"></label>
+      <label>End date<input id="newProjectEndDate" type="date"></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelProjectModal" type="button">Cancel</button>
+      <button class="btn" id="saveNewProject" type="button">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var file = (location.pathname.split('/').pop() || 'home.html').toLowerCase();
+  var map = {'index.html':'home.html','organization.html':'home.html','quality-documents.html':'quality.html','quality-safety.html':'quality.html'};
+  file = map[file] || file;
+  document.querySelectorAll('.side .nav button').forEach(function (btn) {
+    var href = btn.getAttribute('data-href');
+    if (href.split('#')[0] === file) btn.classList.add('on');
+    btn.addEventListener('click', function () { window.location.href = href; });
+  });
+  window.API_BASE = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+})();
+</script>
+<script>
+const API = window.API_BASE;
+const newProjectModal = document.querySelector('#projectModal');
+const searchInput = document.querySelector('#globalSearch');
+const projectsBody = document.querySelector('#activeProjectsBody');
+
+/* ---- Search: filter projects table live ---- */
+function applyProjectSearch() {
+  const q = (searchInput.value || '').trim().toLowerCase();
+  const rows = projectsBody.querySelectorAll('tr');
+  rows.forEach(function (tr) {
+    if (tr.dataset.empty === '1') {
+      tr.style.display = q ? 'none' : '';
+      return;
+    }
+    const match = !q || tr.textContent.toLowerCase().includes(q);
+    tr.style.display = match ? '' : 'none';
+  });
+}
+searchInput.addEventListener('input', applyProjectSearch);
+
+/* ---- Load projects for the Active projects table ---- */
+async function loadProjectsTable() {
+  const token = sessionStorage.getItem('cmsApiToken');
+  if (!token) return;
+  try {
+    const response = await fetch(API + '/projects?pageSize=100', { headers: { Authorization: 'Bearer ' + token } });
+    if (!response.ok) return;
+    const body = await response.json();
+    const rows = body.data || [];
+    if (!rows.length) return;
+    projectsBody.innerHTML = rows.map(function (p) {
+      const statusClass = p.status === 'active' ? 'green' : p.status === 'completed' ? 'blue' : 'amber';
+      const budget = p.budget != null ? '₹' + Number(p.budget).toLocaleString('en-IN') : '—';
+      const progress = p.progress_percent != null ? p.progress_percent + '%' : '—';
+      return `<tr>
+        <td>${p.code ? p.code + ' — ' : ''}${p.name || '—'}</td>
+        <td>${p.address || p.client || '—'}</td>
+        <td>${progress}</td>
+        <td>${budget}</td>
+        <td><span class="status ${statusClass}">${p.status || '—'}</span></td>
+      </tr>`;
+    }).join('');
+    applyProjectSearch();
+  } catch (_) {}
+}
+loadProjectsTable();
+
+document.querySelector('#logoutButton')?.addEventListener('click', async () => {
+  const token = sessionStorage.getItem('cmsApiToken');
+  try { if (token) await fetch(API + '/auth/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }); }
+  finally {
+    sessionStorage.removeItem('cmsApiToken');
+    sessionStorage.removeItem('cmsLoginRole');
+    sessionStorage.removeItem('cmsLoginUser');
+    window.location.href = 'login.html';
+  }
+});
+
+async function loadDashboardOverview() {
+  const token = sessionStorage.getItem('cmsApiToken');
+  if (!token) return;
+  try {
+    const response = await fetch(API + '/dashboard', { headers: { Authorization: 'Bearer ' + token } });
+    if (!response.ok) return;
+    const data = await response.json();
+    const kpis = document.querySelectorAll('.k > div');
+    if (kpis[0]) kpis[0].textContent = '₹' + Number(data.initialBudget || 0).toLocaleString('en-IN');
+    if (kpis[1]) kpis[1].textContent = '₹' + Number(data.actualCost || 0).toLocaleString('en-IN');
+    if (kpis[2]) kpis[2].textContent = Number(data.openCommitments || 0);
+    if (kpis[3]) kpis[3].textContent = '₹' + Number(data.vendorDues || 0).toLocaleString('en-IN');
+    const pendingButton = document.querySelector('#pendingApprovalsButton');
+    if (pendingButton) {
+      const approvalCount = await fetch(API + '/approvals', { headers: { Authorization: 'Bearer ' + token } })
+        .then(r => r.ok ? r.json() : { data: [] })
+        .then(body => (body.data || []).filter(row => row.state === 'submitted').length)
+        .catch(() => 0);
+      pendingButton.textContent = 'Pending Approvals (' + (approvalCount + Number(data.pendingDprs || 0)) + ')';
+    }
+  } catch (_) {}
+}
+loadDashboardOverview();
+
+const loginUser = sessionStorage.getItem('cmsLoginUser') || 'User';
+const loginRole = sessionStorage.getItem('cmsLoginRole') || 'Role';
+const profileName = document.querySelector('#profileName');
+const profileRole = document.querySelector('#profileRole');
+const profileAvatar = document.querySelector('#profileAvatar');
+const profileButton = document.querySelector('#profileButton');
+const profileDropdown = document.querySelector('#profileDropdown');
+if (profileName) profileName.textContent = loginUser.split('@')[0] || 'User';
+if (profileRole) profileRole.textContent = loginRole;
+if (profileAvatar) profileAvatar.textContent = (loginUser.trim()[0] || 'U').toUpperCase();
+profileButton?.addEventListener('click', (event) => {
+  event.stopPropagation();
+  const open = profileDropdown.classList.toggle('open');
+  profileButton.setAttribute('aria-expanded', String(open));
+});
+document.addEventListener('click', () => {
+  profileDropdown?.classList.remove('open');
+  profileButton?.setAttribute('aria-expanded', 'false');
+});
+
+document.querySelector('#newProjectButton').addEventListener('click', () => newProjectModal.classList.add('open'));
+document.querySelector('#cancelProjectModal').addEventListener('click', () => newProjectModal.classList.remove('open'));
+window.addEventListener('click', (event) => { if (event.target === newProjectModal) newProjectModal.classList.remove('open'); });
+document.querySelector('#pendingApprovalsButton')?.addEventListener('click', () => { window.location.href = 'field-execution.html'; });
+
+document.querySelector('#saveNewProject').addEventListener('click', async () => {
+  const code = document.querySelector('#newProjectCode').value.trim();
+  const name = document.querySelector('#newProjectName').value.trim();
+  const locationValue = document.querySelector('#newProjectLocation').value.trim();
+  const budgetInput = document.querySelector('#newProjectBudget').value.trim();
+  const status = document.querySelector('#newProjectStatus').value;
+  const client = document.querySelector('#newProjectClient').value.trim();
+  const mobile = document.querySelector('#newProjectMobile').value.trim();
+  const startDate = document.querySelector('#newProjectStartDate').value;
+  const endDate = document.querySelector('#newProjectEndDate').value;
+  if (!code || !name || !client || !mobile || !startDate || !endDate || budgetInput === '') { alert('Please fill in all required fields.'); return; }
+  if (endDate < startDate) { alert('End date must be on or after start date.'); return; }
+  if (!/^\+?[0-9 ()-]{7,15}$/.test(mobile)) { alert('Enter a valid mobile number.'); return; }
+  const budget = Number(budgetInput);
+  if (!Number.isFinite(budget) || budget < 0) { alert('Enter a valid approved budget.'); return; }
+  const token = sessionStorage.getItem('cmsApiToken');
+  try {
+    const response = await fetch(API + '/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ code, name, client, clientPhone: mobile, address: locationValue, startDate, endDate, budget, status })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Project creation failed');
+    alert('Project created successfully.');
+    window.location.href = 'projects.html';
+  } catch (error) { alert(error.message); }
+});
+</script>
+</body>
+</html>

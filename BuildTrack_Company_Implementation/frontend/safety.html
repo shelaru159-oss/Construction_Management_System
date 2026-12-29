@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safety | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="side">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" data-href="home.html">Dashboard</button>
+    <button type="button" data-href="projects.html">Projects</button>
+    <button type="button" data-href="schedule-management.html">Schedule &amp; DPR</button>
+    <button type="button" data-href="field-execution.html">Field Execution</button>
+    <button type="button" data-href="boq-budget.html">BOQ &amp; Budget</button>
+    <button type="button" data-href="procurement-ready.html">Procurement</button>
+    <button type="button" data-href="stores-ready.html">Stores &amp; Stock</button>
+    <button type="button" data-href="labour-equipment-ready.html">Labour &amp; Equipment</button>
+    <button type="button" data-href="contractors-ready.html">Contractors</button>
+    <button type="button" data-href="billing-finance.html">Billing &amp; Payments</button>
+    <button type="button" data-href="quality.html">Quality</button>
+    <button type="button" data-href="safety.html">Safety</button>
+    <button type="button" data-href="documents.html">Documents</button>
+    <button type="button" data-href="reports-ready.html">Reports</button>
+  </nav>
+</div>
+
+<main class="main">
+  <header class="top"><h1>Safety</h1></header>
+  <section class="summary">
+    <div class="stat"><small>Total safety records</small><strong id="safetyCount">0</strong></div>
+    <div class="stat"><small>Open</small><strong id="safetyOpen">0</strong></div>
+    <div class="stat"><small>Incidents</small><strong id="safetyIncidents">0</strong></div>
+    <div class="stat"><small>Sensitive records</small><strong id="safetySensitiveCount">0</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Create safety record</h2>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Project ID</label><input id="safetyProject" type="number" min="1"></div>
+      <div class="field"><label>Type</label><select id="safetyType"><option>observation</option><option>incident</option><option>checklist</option></select></div>
+      <div class="field"><label>Subject</label><input id="safetySubject" placeholder="Subject"></div>
+      <div class="field"><label>Severity</label><select id="safetySeverity"><option>medium</option><option>low</option><option>high</option><option>critical</option></select></div>
+      <div class="field" style="grid-column:span 2"><label>Details</label><input id="safetyDetails" placeholder="Details"></div>
+      <div class="field"><label>Sensitive</label><label style="display:flex;align-items:center;gap:6px;padding-top:6px"><input id="safetySensitive" type="checkbox"> Sensitive record</label></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn" id="saveSafety">Create Safety Record</button>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Safety records</h2>
+    <table style="margin-top:12px">
+      <thead><tr><th>Type</th><th>Subject</th><th>Severity</th><th>Sensitive</th><th>State</th><th>Action</th></tr></thead>
+      <tbody id="safetyRows"><tr><td colspan="6" style="text-align:center;color:#6B7280;padding:24px">No safety records</td></tr></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+(function () {
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  var map = {'index.html':'home.html','organization.html':'home.html','quality-documents.html':'quality.html','quality-safety.html':'quality.html'};
+  file = map[file] || file;
+  document.querySelectorAll('.side .nav button').forEach(function (btn) {
+    var href = btn.getAttribute('data-href');
+    if (href.split('#')[0] === file) btn.classList.add('on');
+    btn.addEventListener('click', function () { window.location.href = href; });
+  });
+  window.API_BASE = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+})();
+</script>
+<script>
+const API = window.API_BASE;
+const records = JSON.parse(sessionStorage.getItem('safetyRecords') || '[]');
+
+function renderSafety() {
+  document.querySelector('#safetyRows').innerHTML = records.length
+    ? records.map((r, index) => `<tr>
+        <td>${r.type}</td><td>${r.subject}</td><td>${r.severity}</td>
+        <td>${r.sensitive ? '<span class="status red">Sensitive</span>' : '—'}</td>
+        <td><span class="status ${r.state === 'closed' ? 'approved' : 'amber'}">${r.state}</span></td>
+        <td>${r.state !== 'closed' ? `<button class="btn secondary close-safety" data-index="${index}" type="button">Close</button>` : '—'}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:#6B7280;padding:24px">No safety records</td></tr>';
+
+  document.querySelector('#safetyCount').textContent = records.length;
+  document.querySelector('#safetyOpen').textContent = records.filter(r => r.state !== 'closed').length;
+  document.querySelector('#safetyIncidents').textContent = records.filter(r => r.type === 'incident').length;
+  document.querySelector('#safetySensitiveCount').textContent = records.filter(r => r.sensitive).length;
+
+  document.querySelectorAll('.close-safety').forEach(btn => btn.onclick = () => {
+    const r = records[Number(btn.dataset.index)];
+    if (!r) return;
+    r.state = 'closed';
+    sessionStorage.setItem('safetyRecords', JSON.stringify(records));
+    renderSafety();
+  });
+}
+
+document.querySelector('#saveSafety').onclick = async () => {
+  const projectId = Number(document.querySelector('#safetyProject').value || prompt('Project ID:') || 0);
+  const subject = document.querySelector('#safetySubject').value.trim();
+  if (!projectId || !subject) { alert('Project ID and subject are required.'); return; }
+  const type = document.querySelector('#safetyType').value;
+  const severity = document.querySelector('#safetySeverity').value;
+  const details = document.querySelector('#safetyDetails').value.trim();
+  const sensitive = document.querySelector('#safetySensitive').checked;
+
+  const token = sessionStorage.getItem('cmsApiToken');
+  try {
+    const response = await fetch(API + '/quality/safety', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ projectId, type, subject, severity, details, isSensitive: sensitive })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Safety record failed');
+  } catch (e) {
+    // local fallback
+  }
+
+  records.push({ type, subject, severity, details, sensitive, state: 'open' });
+  sessionStorage.setItem('safetyRecords', JSON.stringify(records));
+  renderSafety();
+  document.querySelector('#safetySubject').value = '';
+  document.querySelector('#safetyDetails').value = '';
+  document.querySelector('#safetySensitive').checked = false;
+  alert('Safety record saved');
+};
+
+renderSafety();
+</script>
+</body>
+</html>

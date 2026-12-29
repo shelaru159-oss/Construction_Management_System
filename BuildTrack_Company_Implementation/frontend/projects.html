@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="side">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" data-href="home.html">Dashboard</button>
+    <button type="button" data-href="projects.html">Projects</button>
+    <button type="button" data-href="schedule-management.html">Schedule &amp; DPR</button>
+    <button type="button" data-href="field-execution.html">Field Execution</button>
+    <button type="button" data-href="boq-budget.html">BOQ &amp; Budget</button>
+    <button type="button" data-href="procurement-ready.html">Procurement</button>
+    <button type="button" data-href="stores-ready.html">Stores &amp; Stock</button>
+    <button type="button" data-href="labour-equipment-ready.html">Labour &amp; Equipment</button>
+    <button type="button" data-href="contractors-ready.html">Contractors</button>
+    <button type="button" data-href="billing-finance.html">Billing &amp; Payments</button>
+    <button type="button" data-href="quality.html">Quality</button>
+    <button type="button" data-href="safety.html">Safety</button>
+    <button type="button" data-href="documents.html">Documents</button>
+    <button type="button" data-href="reports-ready.html">Reports</button>
+  </nav>
+</div>
+
+<div class="main">
+  <div class="top">
+    <h1>Projects</h1>
+    <input id="projectSearch" class="srch" type="search" placeholder="Search projects…" aria-label="Search projects">
+  </div>
+
+  <div id="projectsView">
+    <div class="toolbar">
+      <h2>Active projects</h2>
+      <button class="btn" id="openProjectModal" type="button">+ Add Project</button>
+    </div>
+    <div class="projects-grid">
+      <article class="project-card" data-budget-used="₹8.5 Cr" data-budget-total="₹12.5 Cr" data-project-id="" data-project-code="PRJ-001" data-client="Skyline Developers" data-mobile="9876543210">
+        <div class="project-card-head">
+          <div><h3>Skyline Tower A</h3><div class="location">Pune</div></div>
+          <div class="menu-wrap">
+            <button class="menu-btn project-menu-btn" type="button" aria-label="Project actions">⋮</button>
+            <div class="menu project-card-menu">
+              <button type="button" class="edit-project">Edit Project</button>
+              <button type="button" class="delete-project danger">Delete Project</button>
+            </div>
+          </div>
+          <span class="pill g">On track</span>
+        </div>
+        <div class="project-meta">
+          <div><small>Progress</small><strong>72%</strong></div>
+          <div><small>Budget used</small><strong>68%</strong></div>
+          <div><small>Total budget</small><strong>₹12.5 Cr</strong></div>
+        </div>
+      </article>
+      <article class="project-card" data-budget-used="₹5.8 Cr" data-budget-total="₹9.5 Cr" data-project-id="" data-project-code="PRJ-002" data-client="Riverside Homes" data-mobile="9876543211">
+        <div class="project-card-head">
+          <div><h3>Riverside Villas</h3><div class="location">Nashik</div></div>
+          <div class="menu-wrap">
+            <button class="menu-btn project-menu-btn" type="button" aria-label="Project actions">⋮</button>
+            <div class="menu project-card-menu">
+              <button type="button" class="edit-project">Edit Project</button>
+              <button type="button" class="delete-project danger">Delete Project</button>
+            </div>
+          </div>
+          <span class="pill g">At risk</span>
+        </div>
+        <div class="project-meta">
+          <div><small>Progress</small><strong>55%</strong></div>
+          <div><small>Budget used</small><strong>61%</strong></div>
+          <div><small>Total budget</small><strong>₹9.5 Cr</strong></div>
+        </div>
+      </article>
+      <article class="project-card" data-budget-used="₹7.2 Cr" data-budget-total="₹13.8 Cr" data-project-id="" data-project-code="PRJ-003" data-client="City Mall Group" data-mobile="9876543212">
+        <div class="project-card-head">
+          <div><h3>City Mall Phase 2</h3><div class="location">Mumbai</div></div>
+          <div class="menu-wrap">
+            <button class="menu-btn project-menu-btn" type="button" aria-label="Project actions">⋮</button>
+            <div class="menu project-card-menu">
+              <button type="button" class="edit-project">Edit Project</button>
+              <button type="button" class="delete-project danger">Delete Project</button>
+            </div>
+          </div>
+          <span class="pill rd">Delayed</span>
+        </div>
+        <div class="project-meta">
+          <div><small>Progress</small><strong>38%</strong></div>
+          <div><small>Budget used</small><strong>52%</strong></div>
+          <div><small>Total budget</small><strong>₹13.8 Cr</strong></div>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="project-detail" id="projectDetail">
+    <div class="project-detail-head">
+      <div><h2 id="detailName">Project Name</h2><div id="detailLocation" class="location"></div></div>
+      <button class="btn back" id="backProjects" type="button">← Back to Projects</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item"><small>Status</small><strong id="detailStatus">—</strong></div>
+      <div class="detail-item"><small>Progress</small><strong id="detailProgress">—</strong></div>
+      <div class="detail-item"><small>Budget used</small><strong id="detailBudget">—</strong></div>
+      <div class="detail-item"><small>Budget amount used</small><strong id="detailBudgetAmount">—</strong></div>
+      <div class="detail-item"><small>Total budget</small><strong id="detailTotalBudget">—</strong></div>
+      <div class="detail-item"><small>Location</small><strong id="detailCity">—</strong></div>
+    </div>
+    <div class="detail-budget">
+      <h3>Budget overview</h3>
+      <div class="budget-values">
+        <div><small>Budget used</small><strong id="budgetUsed">—</strong></div>
+        <div><small>Used percentage</small><strong id="budgetPercent">—</strong></div>
+        <div><small>Total budget</small><strong id="budgetTotal">—</strong></div>
+        <div><small>Remaining</small><strong id="budgetRemaining">—</strong></div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn schedule-btn" type="button" onclick="location.href='schedule-management.html'">Open Schedule</button>
+      <button class="btn documents-btn" id="viewDocuments" type="button" onclick="location.href='documents.html'">View Documents</button>
+    </div>
+    <div class="plan-section" id="planSection">
+      <div class="plan-header">
+        <h3>Project plans &amp; images</h3>
+        <label class="upload-plan">+ Add JPG/PNG<input id="planUpload" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple></label>
+      </div>
+      <div class="plan-grid" id="planGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+  <div class="project-modal-card">
+    <h2 id="projectModalTitle">Create New Project</h2>
+    <div class="project-modal-grid">
+      <label>Project code<input id="projectCode" placeholder="PRJ-001"></label>
+      <label>Project name<input id="projectName" placeholder="Project name"></label>
+      <label>Client name<input id="projectClient" placeholder="Client name"></label>
+      <label>Mobile number<input id="projectMobile" type="tel" placeholder="Mobile number"></label>
+      <label>Location<input id="projectLocation" placeholder="City / Site"></label>
+      <label>Approved budget (INR)<input id="projectBudget" type="number" min="0" value="0"></label>
+      <label>Start date<input id="projectStartDate" type="date"></label>
+      <label>End date<input id="projectEndDate" type="date"></label>
+      <label>Status<select id="projectStatus"><option value="planned">Planned</option><option value="active">Active</option><option value="on_hold">On Hold</option></select></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelProjectModal" type="button">Cancel</button>
+      <button class="btn" id="saveProjectModal" type="button">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  var map = {'index.html':'home.html','organization.html':'home.html'};
+  file = map[file] || file;
+  document.querySelectorAll('.side .nav button').forEach(function (btn) {
+    var href = btn.getAttribute('data-href');
+    if (href.split('#')[0] === file) btn.classList.add('on');
+    btn.addEventListener('click', function () { window.location.href = href; });
+  });
+  window.API_BASE = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+})();
+</script>
+<script>
+const API = window.API_BASE;
+let currentProject = '', editingCard = null, editingProjectId = null;
+const projectsView = document.querySelector('#projectsView');
+const projectDetail = document.querySelector('#projectDetail');
+const planGrid = document.querySelector('#planGrid');
+const planUpload = document.querySelector('#planUpload');
+const projectModal = document.querySelector('#projectModal');
+const projectSearch = document.querySelector('#projectSearch');
+
+/* ---- Search: filter project cards live ---- */
+function applyProjectFilter() {
+  const q = (projectSearch.value || '').trim().toLowerCase();
+  document.querySelectorAll('.project-card').forEach(function (card) {
+    const match = !q || card.textContent.toLowerCase().includes(q);
+    card.style.display = match ? '' : 'none';
+  });
+}
+projectSearch.addEventListener('input', applyProjectFilter);
+
+document.querySelectorAll('.project-card').forEach(bindCard);
+function bindCard(card) {
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.addEventListener('click', () => openProject(card));
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProject(card); } });
+}
+
+function openProject(card) {
+  const name = card.querySelector('h3').textContent;
+  const location = card.querySelector('.location').textContent;
+  const status = card.querySelector('.pill').textContent;
+  const values = card.querySelectorAll('.project-meta strong');
+  currentProject = name;
+  document.querySelector('#detailName').textContent = name;
+  document.querySelector('#detailLocation').textContent = location;
+  document.querySelector('#detailStatus').textContent = status;
+  document.querySelector('#detailProgress').textContent = values[0].textContent;
+  document.querySelector('#detailBudget').textContent = values[1].textContent;
+  document.querySelector('#detailBudgetAmount').textContent = card.dataset.budgetUsed;
+  document.querySelector('#detailTotalBudget').textContent = card.dataset.budgetTotal;
+  document.querySelector('#detailCity').textContent = location;
+  document.querySelector('#budgetUsed').textContent = card.dataset.budgetUsed;
+  document.querySelector('#budgetPercent').textContent = values[1].textContent;
+  document.querySelector('#budgetTotal').textContent = card.dataset.budgetTotal;
+  const used = parseFloat(String(card.dataset.budgetUsed).replace(/[^0-9.]/g, '')) || 0;
+  const total = parseFloat(String(card.dataset.budgetTotal).replace(/[^0-9.]/g, '')) || 0;
+  document.querySelector('#budgetRemaining').textContent = '₹' + Math.max(0, total - used).toFixed(1) + ' Cr';
+  projectsView.style.display = 'none';
+  projectDetail.style.display = 'block';
+  renderPlans();
+}
+document.querySelector('#backProjects').addEventListener('click', () => { projectDetail.style.display = 'none'; projectsView.style.display = 'block'; });
+
+function getPlans() { try { return JSON.parse(sessionStorage.getItem('plans:' + currentProject)) || []; } catch (e) { return []; } }
+function savePlans(plans) { sessionStorage.setItem('plans:' + currentProject, JSON.stringify(plans)); }
+function renderPlans() {
+  const plans = getPlans();
+  planGrid.innerHTML = '';
+  if (!plans.length) { planGrid.innerHTML = '<div class="plan-empty">No project plans or images uploaded</div>'; return; }
+  plans.forEach((plan, index) => {
+    const item = document.createElement('div'); item.className = 'plan-item';
+    const img = document.createElement('img'); img.src = plan.data; img.alt = plan.name;
+    const footer = document.createElement('div'); footer.className = 'plan-item-footer';
+    const name = document.createElement('span'); name.className = 'plan-name'; name.textContent = plan.name;
+    const remove = document.createElement('button'); remove.className = 'delete-plan'; remove.textContent = 'Delete';
+    remove.onclick = () => { const updated = getPlans(); updated.splice(index, 1); savePlans(updated); renderPlans(); };
+    footer.append(name, remove); item.append(img, footer); planGrid.appendChild(item);
+  });
+}
+planUpload.addEventListener('change', e => {
+  const files = [...e.target.files].filter(f => /^image\/jpeg$|^image\/png$/.test(f.type));
+  if (!files.length) { alert('Please select JPG or PNG images only.'); e.target.value = ''; return; }
+  const plans = getPlans(); let pending = files.length;
+  files.forEach(file => {
+    if (file.size > 5 * 1024 * 1024) { pending--; alert(file.name + ' exceeds the 5 MB limit.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => { plans.push({ name: file.name, data: reader.result }); pending--; if (pending === 0) { savePlans(plans); renderPlans(); e.target.value = ''; } };
+    reader.readAsDataURL(file);
+  });
+});
+
+function openCreateModal() {
+  editingCard = null; editingProjectId = null;
+  document.querySelector('#projectModalTitle').textContent = 'Create New Project';
+  document.querySelector('#saveProjectModal').textContent = 'Create Project';
+  projectModal.querySelectorAll('input').forEach(i => i.value = '');
+  document.querySelector('#projectBudget').value = '0';
+  document.querySelector('#projectStatus').value = 'planned';
+  projectModal.classList.add('open');
+}
+document.querySelector('#openProjectModal').addEventListener('click', openCreateModal);
+document.querySelector('#cancelProjectModal').addEventListener('click', () => projectModal.classList.remove('open'));
+projectModal.addEventListener('click', e => { if (e.target === projectModal) projectModal.classList.remove('open'); });
+
+document.querySelector('#saveProjectModal').addEventListener('click', async () => {
+  const code = document.querySelector('#projectCode').value.trim();
+  const name = document.querySelector('#projectName').value.trim();
+  const client = document.querySelector('#projectClient').value.trim();
+  const mobile = document.querySelector('#projectMobile').value.trim();
+  const address = document.querySelector('#projectLocation').value.trim();
+  const budget = Number(document.querySelector('#projectBudget').value || 0);
+  const startDate = document.querySelector('#projectStartDate').value;
+  const endDate = document.querySelector('#projectEndDate').value;
+  const status = document.querySelector('#projectStatus').value;
+  if (editingCard) {
+    if (!code || !name) { alert('Project code and name are required.'); return; }
+    if (startDate && endDate && endDate < startDate) { alert('End date must be on or after start date.'); return; }
+    if (editingProjectId) {
+      const token = sessionStorage.getItem('cmsApiToken');
+      try {
+        const response = await fetch(API + '/projects/' + editingProjectId, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ code, name, client, clientPhone: mobile, address, startDate, endDate, budget, status, reason: 'Edited from project page' }) });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(body.error?.message || 'Project update failed');
+      } catch (error) { alert(error.message); return; }
+    }
+    editingCard.querySelector('h3').textContent = name;
+    editingCard.querySelector('.location').textContent = address || '—';
+    editingCard.dataset.projectCode = code; editingCard.dataset.client = client; editingCard.dataset.mobile = mobile;
+    editingCard.dataset.budgetUsed = '₹0'; editingCard.dataset.budgetTotal = '₹' + budget.toLocaleString('en-IN');
+    const statusPill = editingCard.querySelector('.pill');
+    statusPill.textContent = status === 'active' ? 'On track' : status === 'on_hold' ? 'At risk' : 'Planned';
+    statusPill.className = 'pill ' + (status === 'active' ? 'g' : status === 'on_hold' ? 'a' : 'g');
+    editingCard.querySelector('.project-meta strong:last-child').textContent = '₹' + budget.toLocaleString('en-IN');
+    editingCard = editingProjectId = null;
+    document.querySelector('#projectModalTitle').textContent = 'Create New Project';
+    document.querySelector('#saveProjectModal').textContent = 'Create Project';
+    projectModal.classList.remove('open');
+    applyProjectFilter();
+    alert('Project updated successfully.');
+    return;
+  }
+  if (!code || !name || !client || !mobile || !startDate || !endDate) { alert('Project code, name, client, mobile and dates are required.'); return; }
+  if (endDate < startDate) { alert('End date must be on or after start date.'); return; }
+  if (!/^\+?[0-9 ()-]{7,15}$/.test(mobile)) { alert('Enter a valid mobile number.'); return; }
+  if (!Number.isFinite(budget) || budget < 0) { alert('Enter a valid budget.'); return; }
+  const token = sessionStorage.getItem('cmsApiToken');
+  try {
+    const response = await fetch(API + '/projects', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ code, name, client, clientPhone: mobile, address, startDate, endDate, budget, status }) });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Project creation failed');
+    const card = document.createElement('article');
+    card.className = 'project-card';
+    card.dataset.budgetUsed = '₹0';
+    card.dataset.budgetTotal = '₹' + budget.toLocaleString('en-IN');
+    card.dataset.projectId = String(body.id || '');
+    card.dataset.projectCode = code; card.dataset.client = client; card.dataset.mobile = mobile;
+    card.innerHTML = `<div class="project-card-head"><div><h3></h3><div class="location"></div></div><div class="menu-wrap"><button class="menu-btn project-menu-btn" type="button" aria-label="Project actions">⋮</button><div class="menu project-card-menu"><button type="button" class="edit-project">Edit Project</button><button type="button" class="delete-project danger">Delete Project</button></div></div><span class="pill g"></span></div><div class="project-meta"><div><small>Progress</small><strong>0%</strong></div><div><small>Budget used</small><strong>0%</strong></div><div><small>Total budget</small><strong>₹${budget.toLocaleString('en-IN')}</strong></div></div>`;
+    card.querySelector('h3').textContent = name;
+    card.querySelector('.location').textContent = address || '—';
+    card.querySelector('.pill').textContent = status === 'active' ? 'On track' : status === 'on_hold' ? 'At risk' : 'Planned';
+    document.querySelector('.projects-grid').prepend(card);
+    bindCard(card); setupProjectMenus(card);
+    projectModal.classList.remove('open');
+    applyProjectFilter();
+    alert('Project created successfully.');
+  } catch (error) { alert(error.message); }
+});
+
+function setupProjectMenus(scope) {
+  (scope || document).querySelectorAll('.project-card').forEach(card => {
+    const menuButton = card.querySelector('.project-menu-btn');
+    const menu = card.querySelector('.project-card-menu');
+    if (!menuButton || !menu || menuButton.dataset.bound) return;
+    menuButton.dataset.bound = '1';
+    menuButton.addEventListener('click', event => {
+      event.stopPropagation();
+      document.querySelectorAll('.menu.open').forEach(openMenu => { if (openMenu !== menu) openMenu.classList.remove('open'); });
+      menu.classList.toggle('open');
+    });
+    const editButton = menu.querySelector('.edit-project');
+    const deleteButton = menu.querySelector('.delete-project');
+    editButton.addEventListener('click', event => {
+      event.stopPropagation(); menu.classList.remove('open');
+      editingCard = card; editingProjectId = card.dataset.projectId || null;
+      const projectName = card.querySelector('h3').textContent;
+      document.querySelector('#projectModalTitle').textContent = projectName;
+      document.querySelector('#projectCode').value = card.dataset.projectCode || '';
+      document.querySelector('#projectName').value = projectName;
+      document.querySelector('#projectClient').value = card.dataset.client || '';
+      document.querySelector('#projectMobile').value = card.dataset.mobile || '';
+      document.querySelector('#projectLocation').value = card.querySelector('.location').textContent === '—' ? '' : card.querySelector('.location').textContent;
+      document.querySelector('#projectBudget').value = Number(String(card.dataset.budgetTotal || '0').replace(/[^0-9.]/g, '')) || 0;
+      document.querySelector('#saveProjectModal').textContent = 'Save Changes';
+      projectModal.classList.add('open');
+    });
+    deleteButton.addEventListener('click', async event => {
+      event.stopPropagation(); menu.classList.remove('open');
+      if (!confirm('Delete this project?')) return;
+      const token = sessionStorage.getItem('cmsApiToken');
+      const projectId = card.dataset.projectId;
+      if (projectId && token) {
+        try {
+          const response = await fetch(API + '/projects/' + projectId, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+          if (!response.ok) { const body = await response.json().catch(() => ({})); throw new Error(body.error?.message || 'Project deletion failed'); }
+        } catch (error) { alert(error.message); return; }
+      }
+      card.remove();
+      alert('Project deleted successfully.');
+    });
+  });
+}
+setupProjectMenus();
+document.addEventListener('click', () => document.querySelectorAll('.menu.open').forEach(menu => menu.classList.remove('open')));
+</script>
+</body>
+</html>

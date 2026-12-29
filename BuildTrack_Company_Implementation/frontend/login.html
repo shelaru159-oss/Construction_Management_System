@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="auth-forms.css">
+<title>Login | BuildTrack CMS</title>
+</head>
+<body class="login-page">
+<div class="login-card">
+  <div class="brand">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <p class="subtitle">Sign in to continue to your workspace</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">Email or username</label><input id="email" type="text" required autocomplete="username" placeholder="Enter email or username"></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" required autocomplete="current-password" placeholder="Enter password"></div>
+    <div class="field"><label for="role">Login role</label>
+      <select id="role" required>
+        <option value="">Select role</option>
+        <option>Platform Super Admin</option>
+        <option>Company Admin / Owner</option>
+        <option>Project Manager</option>
+        <option>Site Engineer / Supervisor</option>
+        <option>Purchase Manager</option>
+        <option>Storekeeper</option>
+        <option>Accountant</option>
+        <option>Quality / Safety Officer</option>
+        <option>Contractor / Client</option>
+      </select>
+    </div>
+    <button class="login-btn" type="submit">Login</button>
+    <div class="error" id="error">Please enter your credentials and select a role.</div>
+  </form>
+  <div class="create-row">Don't have an account? <button class="create-link" id="showCreate" type="button">Create Account</button></div>
+  <div class="create-row"><button class="create-link" id="forgotPassword" type="button">Forgot Password?</button></div>
+  <div class="copyright">Construction Management System</div>
+</div>
+
+<script>
+const API = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+const loginForm = document.querySelector('#loginForm');
+
+loginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const email = document.querySelector('#email').value.trim();
+  const password = document.querySelector('#password').value;
+  const role = document.querySelector('#role').value;
+  const error = document.querySelector('#error');
+  const button = loginForm.querySelector('button[type="submit"]');
+  error.style.display = 'none';
+  if (!email || !password || !role) {
+    error.textContent = 'Please enter your credentials and select a role.';
+    error.style.display = 'block'; return;
+  }
+  button.disabled = true;
+  button.textContent = 'Logging in…';
+  try {
+    const response = await fetch(API + '/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Login failed');
+    sessionStorage.setItem('cmsApiToken', body.token);
+    sessionStorage.setItem('cmsLoginRole', body.user.role);
+    sessionStorage.setItem('cmsLoginUser', body.user.email);
+    window.location.assign('home.html');
+  } catch (e) {
+    error.textContent = e.message === 'Failed to fetch'
+      ? 'Cannot connect to the API. Please start the backend server.'
+      : e.message;
+    error.style.display = 'block';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Login';
+  }
+});
+
+document.querySelector('#showCreate').addEventListener('click', () => { window.location.href = 'create-account.html'; });
+
+document.querySelector('#forgotPassword').addEventListener('click', async () => {
+  const email = prompt('Enter your account email:');
+  if (!email) return;
+  const newPassword = prompt('Enter new password (minimum 8 characters):');
+  if (!newPassword || newPassword.length < 8) { alert('Password must be at least 8 characters.'); return; }
+  try {
+    const response = await fetch(API + '/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.trim(), newPassword })
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Password reset failed');
+    alert(body.message);
+  } catch (error) { alert(error.message); }
+});
+
+const createdEmail = sessionStorage.getItem('cmsLoginEmail');
+if (createdEmail) { document.querySelector('#email').value = createdEmail; sessionStorage.removeItem('cmsLoginEmail'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOQ & Budget | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="side">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" data-href="home.html">Dashboard</button>
+    <button type="button" data-href="projects.html">Projects</button>
+    <button type="button" data-href="schedule-management.html">Schedule &amp; DPR</button>
+    <button type="button" data-href="field-execution.html">Field Execution</button>
+    <button type="button" data-href="boq-budget.html">BOQ &amp; Budget</button>
+    <button type="button" data-href="procurement-ready.html">Procurement</button>
+    <button type="button" data-href="stores-ready.html">Stores &amp; Stock</button>
+    <button type="button" data-href="labour-equipment-ready.html">Labour &amp; Equipment</button>
+    <button type="button" data-href="contractors-ready.html">Contractors</button>
+    <button type="button" data-href="billing-finance.html">Billing &amp; Payments</button>
+    <button type="button" data-href="quality.html">Quality</button>
+    <button type="button" data-href="safety.html">Safety</button>
+    <button type="button" data-href="documents.html">Documents</button>
+    <button type="button" data-href="reports-ready.html">Reports</button>
+  </nav>
+</div>
+
+<main class="main">
+  <header class="top"><h1>BOQ &amp; Budget</h1></header>
+  <section class="card">
+    <div class="toolbar">
+      <h2>BOQ and project budgets</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="boqProjectId" type="number" min="1" placeholder="Project ID" style="width:130px">
+        <button class="btn" id="approveBoqEstimate" type="button">Approve Estimate</button>
+        <button class="btn" id="openBoqModal" type="button">+ Add BOQ</button>
+      </div>
+    </div>
+    <div class="boq-summary">
+      <div class="boq-stat"><small>Original approved budget</small><strong id="boqOriginalBudget">₹0</strong></div>
+      <div class="boq-stat"><small>Current BOQ total</small><strong id="boqCurrentTotal">₹0</strong></div>
+      <div class="boq-stat"><small>Available budget</small><strong id="boqAvailable">₹0</strong></div>
+      <div class="boq-stat"><small>Approved variations</small><strong id="boqVariations">₹0</strong></div>
+    </div>
+    <div class="boq-tabs">
+      <button class="boq-tab active" data-boq-view="boqListView">BOQ Estimate</button>
+      <button class="boq-tab" data-boq-view="variationView">Variations</button>
+      <button class="boq-tab" data-boq-view="purchaseView">Purchase Check</button>
+      <button class="boq-tab" data-boq-view="budgetView">Project Budget</button>
+    </div>
+    <section id="boqListView">
+      <table class="boq-table">
+        <thead><tr><th>Code</th><th>Description</th><th>Unit</th><th>Quantity</th><th>Rate</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="boqRows"><tr><td colspan="8" style="text-align:center;color:#94A3B8;padding:24px">No BOQ items</td></tr></tbody>
+      </table>
+    </section>
+    <section id="variationView" class="hidden">
+      <div class="boq-grid">
+        <label>Variation number<input id="variationNo" placeholder="VO-001"></label>
+        <label>Reason<input id="variationReason" placeholder="Reason"></label>
+        <label>Cost impact<input id="variationCost" type="number" value="0"></label>
+        <label>Contract impact<input id="variationContract" type="number" value="0"></label>
+        <label>Quantity change<input id="variationQuantity" type="number" value="0"></label>
+        <label>Rate change<input id="variationRate" type="number" value="0"></label>
+        <label>Time impact (days)<input id="variationDays" type="number" value="0"></label>
+      </div>
+      <div class="boq-actions"><button class="btn" id="saveVariation" type="button">Create Variation</button></div>
+      <table class="boq-table" style="margin-top:14px">
+        <thead><tr><th>Variation</th><th>Reason</th><th>Cost impact</th><th>Contract impact</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="variationRows"><tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:24px">No variations</td></tr></tbody>
+      </table>
+    </section>
+    <section id="purchaseView" class="hidden">
+      <div class="boq-grid">
+        <label>Purchase amount<input id="purchaseAmount" type="number" min="0"></label>
+        <label>PO number<input id="purchaseNo" placeholder="PO-001"></label>
+      </div>
+      <div class="boq-actions"><button class="btn" id="checkPurchase" type="button">Check Budget</button></div>
+      <div id="purchaseResult" style="margin-top:14px;padding:12px;border:1px solid #E5E7EB;border-radius:8px;color:#64748B">Enter a purchase amount to check available budget.</div>
+    </section>
+    <section id="budgetView" class="hidden">
+      <div class="boq-grid">
+        <label>Approved project budget<input id="approvedProjectBudget" type="number" min="0" value="0"></label>
+      </div>
+      <div class="boq-actions"><button class="btn" id="saveProjectBudget" type="button">Save Project Budget</button></div>
+    </section>
+  </section>
+</main>
+
+<div class="modal" id="boqModal">
+  <div class="modal-card">
+    <h2 id="boqModalTitle" style="margin-bottom:14px">Create BOQ Line</h2>
+    <div class="boq-grid">
+      <label>Item code<input id="boqCode" placeholder="BOQ-001"></label>
+      <label>Description<input id="boqDescription" placeholder="Description"></label>
+      <label>Unit<input id="boqUnit" placeholder="m3 / m2 / Nos"></label>
+      <label>Quantity<input id="boqQuantity" type="number" min="0" step="0.001" value="0"></label>
+      <label>Unit rate<input id="boqRate" type="number" min="0" step="0.0001" value="0"></label>
+      <label>Status<select id="boqStatus"><option value="draft">Draft</option><option value="approved">Approved</option></select></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelBoqModal" type="button">Cancel</button>
+      <button class="btn" id="saveBoqModal" type="button">Save BOQ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  var map = {'boq-budget-page.html':'boq-budget.html','index.html':'home.html','organization.html':'home.html'};
+  file = map[file] || file;
+  document.querySelectorAll('.side .nav button').forEach(function (btn) {
+    var href = btn.getAttribute('data-href');
+    if (href.split('#')[0] === file) btn.classList.add('on');
+    btn.addEventListener('click', function () { window.location.href = href; });
+  });
+  window.API_BASE = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+})();
+</script>
+<script>
+const API = window.API_BASE;
+const token = sessionStorage.getItem('cmsApiToken');
+let boqEditingId = null;
+let variationEditingId = null;
+const boqModal = document.querySelector('#boqModal');
+function headers() { return { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }; }
+function boqProjectId() {
+  const value = Number(document.querySelector('#boqProjectId').value || sessionStorage.getItem('cmsSelectedProjectId') || 0);
+  document.querySelector('#boqProjectId').value = value || '';
+  return value;
+}
+async function boqRequest(path, options = {}) {
+  const response = await fetch(API + path, { ...options, headers: { ...headers(), ...(options.headers || {}) } });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error?.message || 'Request failed');
+  return body;
+}
+async function loadBoq() {
+  const projectId = boqProjectId(); if (!projectId) return;
+  try {
+    const boq = await boqRequest('/boq?projectId=' + projectId);
+    renderBoq(boq.data || []);
+    const project = await boqRequest('/projects/' + projectId);
+    const budget = Number(project.budget || 0);
+    const total = Number(boq.totalAmount || 0);
+    document.querySelector('#boqOriginalBudget').textContent = '₹' + budget.toLocaleString('en-IN');
+    document.querySelector('#boqCurrentTotal').textContent = '₹' + total.toLocaleString('en-IN');
+    document.querySelector('#boqAvailable').textContent = '₹' + Math.max(0, budget - total).toLocaleString('en-IN');
+    document.querySelector('#approvedProjectBudget').value = budget;
+  } catch (error) { alert(error.message); }
+}
+async function loadVariations() {
+  const projectId = boqProjectId(); if (!projectId) return;
+  try {
+    const result = await boqRequest('/budget-variations?projectId=' + projectId);
+    renderVariations(result.data || []);
+    const approved = (result.data || []).filter(v => v.state === 'approved').reduce((sum, v) => sum + Number(v.cost_impact || 0), 0);
+    document.querySelector('#boqVariations').textContent = '₹' + approved.toLocaleString('en-IN');
+  } catch (error) { alert(error.message); }
+}
+function renderBoq(rows) {
+  const tbody = document.querySelector('#boqRows');
+  tbody.innerHTML = rows.length
+    ? rows.map(row => `<tr><td>${row.code}</td><td>${row.description}</td><td>${row.unit || '—'}</td><td>${row.quantity}</td><td>₹${Number(row.rate).toLocaleString('en-IN')}</td><td>₹${Number(row.amount).toLocaleString('en-IN')}</td><td>${row.state}</td><td><div class="menu-wrap"><button class="menu-btn boq-menu-btn" type="button">⋮</button><div class="menu boq-menu"><button type="button" class="edit-boq" data-id="${row.id}">Edit BOQ</button><button type="button" class="delete-boq danger" data-id="${row.id}">Delete BOQ</button></div></div></td></tr>`).join('')
+    : '<tr><td colspan="8" style="text-align:center;color:#94A3B8;padding:24px">No BOQ items</td></tr>';
+  setupBoqMenus(rows);
+}
+function setupBoqMenus(rows) {
+  document.querySelectorAll('.boq-menu-btn').forEach(button => button.onclick = event => {
+    event.stopPropagation();
+    const menu = button.nextElementSibling;
+    document.querySelectorAll('.menu.open').forEach(open => { if (open !== menu) open.classList.remove('open'); });
+    menu.classList.toggle('open');
+  });
+  document.querySelectorAll('.edit-boq').forEach(button => button.onclick = event => {
+    event.stopPropagation();
+    const row = rows.find(r => String(r.id) === button.dataset.id); if (!row) return;
+    if (row.state === 'approved') { alert('Approved BOQ lines cannot be edited.'); return; }
+    boqEditingId = row.id;
+    document.querySelector('#boqModalTitle').textContent = row.description;
+    document.querySelector('#boqCode').value = row.code;
+    document.querySelector('#boqDescription').value = row.description;
+    document.querySelector('#boqUnit').value = row.unit || '';
+    document.querySelector('#boqQuantity').value = row.quantity;
+    document.querySelector('#boqRate').value = row.rate;
+    document.querySelector('#boqStatus').value = row.state || 'draft';
+    document.querySelector('#saveBoqModal').textContent = 'Save Changes';
+    boqModal.classList.add('open');
+  });
+  document.querySelectorAll('.delete-boq').forEach(button => button.onclick = async event => {
+    event.stopPropagation();
+    if (!confirm('Delete this BOQ line?')) return;
+    try { await boqRequest('/boq/' + button.dataset.id, { method: 'DELETE' }); await loadBoq(); } catch (error) { alert(error.message); }
+  });
+}
+function renderVariations(rows) {
+  const tbody = document.querySelector('#variationRows');
+  tbody.innerHTML = rows.length
+    ? rows.map(row => `<tr><td>${row.variation_no}</td><td>${row.reason}</td><td>₹${Number(row.cost_impact).toLocaleString('en-IN')}</td><td>₹${Number(row.contract_impact || 0).toLocaleString('en-IN')}</td><td>${row.state}</td><td><div class="menu-wrap"><button class="menu-btn" type="button">⋮</button><div class="menu"><button type="button" data-edit-variation="${row.id}">Edit</button><button type="button" data-approve-variation="${row.id}">Approve</button><button type="button" class="danger" data-delete-variation="${row.id}">Delete</button></div></div></td></tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:24px">No variations</td></tr>';
+  document.querySelectorAll('.menu-btn').forEach(button => button.onclick = event => {
+    event.stopPropagation();
+    const menu = button.nextElementSibling;
+    if (menu && menu.classList) {
+      document.querySelectorAll('.menu.open').forEach(open => { if (open !== menu) open.classList.remove('open'); });
+      menu.classList.toggle('open');
+    }
+  });
+  document.querySelectorAll('[data-edit-variation]').forEach(button => button.onclick = () => {
+    const row = rows.find(r => String(r.id) === button.dataset.editVariation); if (!row) return;
+    variationEditingId = row.id;
+    document.querySelector('#variationNo').value = row.variation_no;
+    document.querySelector('#variationReason').value = row.reason;
+    document.querySelector('#variationCost').value = row.cost_impact;
+    document.querySelector('#variationContract').value = row.contract_impact;
+    document.querySelector('#variationQuantity').value = row.quantity_change;
+    document.querySelector('#variationRate').value = row.rate_change;
+    document.querySelector('#variationDays').value = row.time_impact;
+    document.querySelector('#saveVariation').textContent = 'Save Variation';
+  });
+  document.querySelectorAll('[data-approve-variation]').forEach(button => button.onclick = async () => {
+    try { await boqRequest('/budget-variations/' + button.dataset.approveVariation, { method: 'PUT', body: JSON.stringify({ state: 'approved' }) }); await loadVariations(); } catch (error) { alert(error.message); }
+  });
+  document.querySelectorAll('[data-delete-variation]').forEach(button => button.onclick = async () => {
+    if (!confirm('Delete this budget variation?')) return;
+    try { await boqRequest('/budget-variations/' + button.dataset.deleteVariation, { method: 'DELETE' }); await loadVariations(); } catch (error) { alert(error.message); }
+  });
+}
+document.querySelectorAll('.boq-tab').forEach(tab => tab.onclick = () => {
+  document.querySelectorAll('.boq-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  ['boqListView','variationView','purchaseView','budgetView'].forEach(id => { document.querySelector('#' + id).classList.toggle('hidden', id !== tab.dataset.boqView); });
+});
+document.querySelector('#boqProjectId').addEventListener('change', () => { loadBoq(); loadVariations(); });
+document.querySelector('#openBoqModal').onclick = () => {
+  boqEditingId = null;
+  document.querySelector('#boqModalTitle').textContent = 'Create BOQ Line';
+  document.querySelector('#saveBoqModal').textContent = 'Save BOQ';
+  ['boqCode','boqDescription','boqUnit','boqQuantity','boqRate'].forEach(id => { document.querySelector('#' + id).value = (id === 'boqQuantity' || id === 'boqRate') ? 0 : ''; });
+  boqModal.classList.add('open');
+};
+document.querySelector('#cancelBoqModal').onclick = () => boqModal.classList.remove('open');
+boqModal.onclick = e => { if (e.target === boqModal) boqModal.classList.remove('open'); };
+document.querySelector('#saveBoqModal').onclick = async () => {
+  const projectId = boqProjectId();
+  const code = document.querySelector('#boqCode').value.trim();
+  const description = document.querySelector('#boqDescription').value.trim();
+  const unit = document.querySelector('#boqUnit').value.trim();
+  const quantity = Number(document.querySelector('#boqQuantity').value || 0);
+  const rate = Number(document.querySelector('#boqRate').value || 0);
+  const state = document.querySelector('#boqStatus').value;
+  if (!projectId || !code || !description) { alert('Project ID, code and description are required.'); return; }
+  if (quantity < 0 || rate < 0) { alert('Quantity and rate must be non-negative.'); return; }
+  try {
+    const payload = { projectId, code, description, unit, quantity, rate, state };
+    await boqRequest(boqEditingId ? '/boq/' + boqEditingId : '/boq', boqEditingId ? { method: 'PUT', body: JSON.stringify(payload) } : { method: 'POST', body: JSON.stringify(payload) });
+    boqModal.classList.remove('open');
+    await loadBoq();
+    alert(boqEditingId ? 'BOQ line updated successfully.' : 'BOQ line created successfully.');
+    boqEditingId = null;
+  } catch (error) { alert(error.message); }
+};
+document.querySelector('#saveVariation').onclick = async () => {
+  const projectId = boqProjectId();
+  const payload = { projectId, variationNo: document.querySelector('#variationNo').value.trim(), reason: document.querySelector('#variationReason').value.trim(), costImpact: Number(document.querySelector('#variationCost').value || 0), contractImpact: Number(document.querySelector('#variationContract').value || 0), quantityChange: Number(document.querySelector('#variationQuantity').value || 0), rateChange: Number(document.querySelector('#variationRate').value || 0), timeImpact: Number(document.querySelector('#variationDays').value || 0), state: 'draft' };
+  if (!projectId || !payload.variationNo || !payload.reason) { alert('Project ID, variation number and reason are required.'); return; }
+  try {
+    await boqRequest(variationEditingId ? '/budget-variations/' + variationEditingId : '/budget-variations', variationEditingId ? { method: 'PUT', body: JSON.stringify(payload) } : { method: 'POST', body: JSON.stringify(payload) });
+    variationEditingId = null;
+    document.querySelector('#saveVariation').textContent = 'Create Variation';
+    await loadVariations();
+    alert('Variation saved successfully.');
+  } catch (error) { alert(error.message); }
+};
+document.querySelector('#checkPurchase').onclick = () => {
+  const amount = Number(document.querySelector('#purchaseAmount').value || 0);
+  const po = document.querySelector('#purchaseNo').value.trim();
+  const available = Number(String(document.querySelector('#boqAvailable').textContent || '0').replace(/[^0-9.]/g, ''));
+  if (!po || amount < 0) { alert('PO number and valid purchase amount are required.'); return; }
+  document.querySelector('#purchaseResult').innerHTML = amount <= available
+    ? `<strong style="color:#166534">Allowed</strong> — Remaining after PO: ₹${(available - amount).toLocaleString('en-IN')}.`
+    : `<strong style="color:#991B1B">Budget exceeded</strong> — Available: ₹${available.toLocaleString('en-IN')}.`;
+};
+document.querySelector('#saveProjectBudget').onclick = async () => {
+  const projectId = boqProjectId();
+  const budget = Number(document.querySelector('#approvedProjectBudget').value || 0);
+  if (!projectId || budget < 0) { alert('Project ID and valid budget are required.'); return; }
+  try {
+    await boqRequest('/projects/' + projectId + '/budget', { method: 'PATCH', body: JSON.stringify({ budget, reason: 'BOQ budget setting' }) });
+    document.querySelector('#boqOriginalBudget').textContent = '₹' + budget.toLocaleString('en-IN');
+    document.querySelector('#boqAvailable').textContent = '₹' + budget.toLocaleString('en-IN');
+    alert('Project budget saved successfully.');
+  } catch (error) { alert(error.message); }
+};
+document.querySelector('#approveBoqEstimate').addEventListener('click', async () => {
+  const projectId = boqProjectId();
+  if (!projectId) { alert('Enter project ID.'); return; }
+  try { await boqRequest('/boq/approve', { method: 'POST', body: JSON.stringify({ projectId }) }); await loadBoq(); alert('BOQ estimate approved successfully.'); } catch (error) { alert(error.message); }
+});
+document.addEventListener('click', () => document.querySelectorAll('.menu.open').forEach(menu => menu.classList.remove('open')));
+const storedProjectId = sessionStorage.getItem('cmsSelectedProjectId');
+if (storedProjectId) document.querySelector('#boqProjectId').value = storedProjectId;
+loadBoq(); loadVariations();
+</script>
+</body>
+</html>

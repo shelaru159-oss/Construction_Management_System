@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labour & Equipment | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="side">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" data-href="home.html">Dashboard</button>
+    <button type="button" data-href="projects.html">Projects</button>
+    <button type="button" data-href="schedule-management.html">Schedule &amp; DPR</button>
+    <button type="button" data-href="field-execution.html">Field Execution</button>
+    <button type="button" data-href="boq-budget.html">BOQ &amp; Budget</button>
+    <button type="button" data-href="procurement-ready.html">Procurement</button>
+    <button type="button" data-href="stores-ready.html">Stores &amp; Stock</button>
+    <button type="button" data-href="labour-equipment-ready.html">Labour &amp; Equipment</button>
+    <button type="button" data-href="contractors-ready.html">Contractors</button>
+    <button type="button" data-href="billing-finance.html">Billing &amp; Payments</button>
+    <button type="button" data-href="quality.html">Quality</button>
+    <button type="button" data-href="safety.html">Safety</button>
+    <button type="button" data-href="documents.html">Documents</button>
+    <button type="button" data-href="reports-ready.html">Reports</button>
+  </nav>
+</div>
+
+<main class="main">
+  <header class="top"><h1>Labour &amp; Equipment</h1></header>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="tab active" data-view="attendance">Attendance</button>
+    <button class="tab" data-view="wages">Wage Sheets</button>
+    <button class="tab" data-view="equipment">Equipment</button>
+    <button class="tab" data-view="workorders">Contractor Work Orders</button>
+  </div>
+
+  <section class="card" id="attendance">
+    <h2>Attendance sheet</h2>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Work date</label><input id="attendanceDate" type="date"></div>
+      <div class="field"><label>Shift</label><select id="attendanceShift"><option>day</option><option>night</option></select></div>
+      <div class="field"><label>Worker</label><input id="workerName" placeholder="Worker name"></div>
+      <div class="field"><label>Status</label><select id="attendanceStatus"><option>present</option><option>absent</option><option>half_day</option></select></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="saveAttendance">Save Attendance</button></div>
+    <table style="margin-top:16px">
+      <thead><tr><th>Date</th><th>Shift</th><th>Worker</th><th>Status</th><th>Sheet state</th></tr></thead>
+      <tbody id="attendanceRows"><tr><td colspan="5" style="text-align:center;color:#6B7280;padding:24px">No attendance records</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card hidden" id="wages">
+    <h2>Draft wage sheets</h2>
+    <div id="wageRows" style="padding:24px;text-align:center;color:#6B7280">No wage sheets generated</div>
+  </section>
+
+  <section class="card hidden" id="equipment">
+    <h2>Equipment allocation</h2>
+    <div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Equipment</label><input id="equipmentName" placeholder="Equipment name"></div>
+      <div class="field"><label>Start date</label><input id="equipmentStart" type="date"></div>
+      <div class="field"><label>End date</label><input id="equipmentEnd" type="date"></div>
+      <div class="field"><label>Exception reason</label><input id="equipmentException" placeholder="Optional"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="saveEquipment">Allocate Equipment</button></div>
+    <div id="equipmentRows" style="padding:24px;text-align:center;color:#6B7280">No equipment allocations</div>
+  </section>
+
+  <section class="card hidden" id="workorders">
+    <h2>Contractor work orders</h2>
+    <div class="form-grid" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+      <div class="field"><label>Work order no</label><input id="woNo" placeholder="WO-001"></div>
+      <div class="field"><label>Contractor</label><input id="contractorName" placeholder="Contractor name"></div>
+      <div class="field"><label>Scope</label><input id="workScope" placeholder="Scope"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="saveWO">Create Work Order</button></div>
+    <div id="workOrderRows" style="padding:24px;text-align:center;color:#6B7280">No work orders</div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  var map = {'labour-equipment.html':'labour-equipment-ready.html','index.html':'home.html','organization.html':'home.html'};
+  file = map[file] || file;
+  document.querySelectorAll('.side .nav button').forEach(function (btn) {
+    var href = btn.getAttribute('data-href');
+    if (href.split('#')[0] === file) btn.classList.add('on');
+    btn.addEventListener('click', function () { window.location.href = href; });
+  });
+  window.API_BASE = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+})();
+</script>
+<script>
+const API = window.API_BASE;
+const tabs = document.querySelectorAll('.tab');
+const views = ['attendance','wages','equipment','workorders'];
+tabs.forEach(tab => tab.onclick = () => {
+  tabs.forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  views.forEach(v => document.querySelector('#' + v).classList.toggle('hidden', v !== tab.dataset.view));
+});
+async function api(path, options = {}) {
+  const token = sessionStorage.getItem('cmsApiToken');
+  const response = await fetch(API + path, { ...options, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(options.headers || {}) } });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error?.message || 'Request failed');
+  return body;
+}
+document.querySelector('#saveAttendance').onclick = async () => {
+  const projectId = prompt('Project ID:'); if (!projectId) return;
+  try {
+    await api('/labour/attendance', { method: 'POST', body: JSON.stringify({ projectId: Number(projectId), workDate: document.querySelector('#attendanceDate').value, shift: document.querySelector('#attendanceShift').value, workerName: document.querySelector('#workerName').value, status: document.querySelector('#attendanceStatus').value, headcount: 1 }) });
+    alert('Attendance saved');
+  } catch (e) { alert(e.message); }
+};
+document.querySelector('#saveEquipment').onclick = async () => {
+  const projectId = prompt('Project ID:'); if (!projectId) return;
+  try {
+    await api('/equipment/allocations', { method: 'POST', body: JSON.stringify({ projectId: Number(projectId), equipmentName: document.querySelector('#equipmentName').value, startDate: document.querySelector('#equipmentStart').value, endDate: document.querySelector('#equipmentEnd').value, exceptionReason: document.querySelector('#equipmentException').value }) });
+    alert('Equipment allocated');
+  } catch (e) { alert(e.message); }
+};
+document.querySelector('#saveWO').onclick = async () => {
+  const projectId = prompt('Project ID:'); if (!projectId) return;
+  try {
+    await api('/contractor/work-orders', { method: 'POST', body: JSON.stringify({ projectId: Number(projectId), workOrderNo: document.querySelector('#woNo').value, contractorName: document.querySelector('#contractorName').value, scope: document.querySelector('#workScope').value }) });
+    alert('Work order created');
+  } catch (e) { alert(e.message); }
+};
+</script>
+</body>
+</html>

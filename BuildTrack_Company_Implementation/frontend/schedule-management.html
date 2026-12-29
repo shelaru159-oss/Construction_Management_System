@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Schedule Management | BuildTrack CMS</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="side">
+  <div class="logo">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <nav class="nav" aria-label="Main navigation">
+    <button type="button" data-href="home.html">Dashboard</button>
+    <button type="button" data-href="projects.html">Projects</button>
+    <button type="button" data-href="schedule-management.html">Schedule &amp; DPR</button>
+    <button type="button" data-href="field-execution.html">Field Execution</button>
+    <button type="button" data-href="boq-budget.html">BOQ &amp; Budget</button>
+    <button type="button" data-href="procurement-ready.html">Procurement</button>
+    <button type="button" data-href="stores-ready.html">Stores &amp; Stock</button>
+    <button type="button" data-href="labour-equipment-ready.html">Labour &amp; Equipment</button>
+    <button type="button" data-href="contractors-ready.html">Contractors</button>
+    <button type="button" data-href="billing-finance.html">Billing &amp; Payments</button>
+    <button type="button" data-href="quality.html">Quality</button>
+    <button type="button" data-href="safety.html">Safety</button>
+    <button type="button" data-href="documents.html">Documents</button>
+    <button type="button" data-href="reports-ready.html">Reports</button>
+  </nav>
+</div>
+
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <button class="btn secondary" id="backToProjects" type="button">← Back</button>
+      <h1>Project Schedule</h1>
+    </div>
+    <div class="top-actions">
+      <button class="btn secondary" id="baselineBtn">Freeze Baseline</button>
+      <button class="btn secondary" id="reviseBtn">Revise Schedule</button>
+      <button class="btn" id="addTaskBtn">+ Add Task</button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div style="display:flex;gap:8px" class="tabs">
+      <button class="tab active" data-view="list">List</button>
+      <button class="tab" data-view="gantt">Gantt</button>
+      <button class="tab" data-view="dpr">DPR</button>
+    </div>
+    <strong id="weightedProgress">Weighted progress: 0%</strong>
+  </section>
+
+  <section class="card hidden" id="taskForm">
+    <h2 style="margin-bottom:12px">Add schedule task</h2>
+    <div class="form-grid">
+      <div class="field"><label>Task code</label><input id="taskCode" placeholder="TASK-001"></div>
+      <div class="field"><label>Task name</label><input id="taskName" placeholder="Task name"></div>
+      <div class="field"><label>Type</label><select id="taskType"><option value="measurable">Measurable BOQ activity</option><option value="non_measurable">Non-measurable</option><option value="milestone">Milestone</option></select></div>
+      <div class="field"><label>Priority</label><select id="taskPriority"><option>normal</option><option>high</option><option>critical</option><option>low</option></select></div>
+      <div class="field"><label>Planned start</label><input id="taskStart" type="date"></div>
+      <div class="field"><label>Planned end</label><input id="taskEnd" type="date"></div>
+      <div class="field"><label>Actual start</label><input id="actualStart" type="date"></div>
+      <div class="field"><label>Actual end</label><input id="actualEnd" type="date"></div>
+      <div class="field"><label>Planned quantity</label><input id="plannedQuantity" type="number" min="0"></div>
+      <div class="field"><label>Baseline weight</label><input id="taskWeight" type="number" min="0" max="100" value="0"></div>
+      <div class="field"><label>Task owner</label><input id="taskOwner" placeholder="Assignee name"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="saveTask">Save Task</button></div>
+  </section>
+
+  <section class="card" id="listView">
+    <table>
+      <thead><tr><th>Code</th><th>Task</th><th>Owner</th><th>Planned dates</th><th>Progress</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="taskRows"><tr><td colspan="7" style="text-align:center;color:#6B7280;padding:30px">No schedule tasks added</td></tr></tbody>
+    </table>
+  </section>
+
+  <section class="card hidden" id="ganttView">
+    <div class="gantt">
+      <div class="gantt-row" id="ganttHeader">
+        <strong>Task</strong><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span>
+        <span>W7</span><span>W8</span><span>W9</span><span>W10</span><span>W11</span><span>W12</span>
+      </div>
+      <div id="ganttRows"></div>
+    </div>
+  </section>
+
+  <section class="card hidden" id="dprView">
+    <h2 style="margin-bottom:12px">Daily Progress Report</h2>
+    <div class="form-grid">
+      <div class="field"><label>Project ID</label><input id="dprProjectId" type="number" min="1"></div>
+      <div class="field"><label>Work date</label><input id="dprDate" type="date"></div>
+      <div class="field"><label>Shift</label><select id="dprShift"><option value="day">Day</option><option value="night">Night</option></select></div>
+      <div class="field"><label>Weather</label><input id="dprWeather" placeholder="Weather"></div>
+      <div class="field"><label>Activities</label><input id="dprActivities" placeholder="Work completed"></div>
+      <div class="field"><label>Completed quantity</label><input id="dprQuantity" type="number" min="0" step="0.01"></div>
+      <div class="field"><label>Remarks</label><input id="dprRemarks" placeholder="Remarks"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="btn secondary" id="clearDpr" type="button">Clear</button>
+      <button class="btn secondary" id="saveDprDraft" type="button">Save Draft</button>
+      <button class="btn" id="submitDpr" type="button">Submit DPR</button>
+    </div>
+    <table style="margin-top:16px">
+      <thead><tr><th>Date</th><th>Shift</th><th>Activities</th><th>Quantity</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="dprRows"><tr><td colspan="6" style="text-align:center;color:#6B7280;padding:30px">No DPRs added</td></tr></tbody>
+    </table>
+  </section>
+</main>
+
+<div class="modal" id="baselineModal">
+  <div class="modal-card">
+    <h2>Freeze schedule baseline</h2>
+    <p id="baselineSummary" style="color:#6B7280;font-size:13px;margin-bottom:12px"></p>
+    <div class="field"><label>Approval reason</label><textarea id="baselineReason" placeholder="Initial approved baseline"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelBaseline" type="button">Cancel</button>
+      <button class="btn" id="confirmBaseline" type="button">Freeze Baseline</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="revisionModal">
+  <div class="modal-card">
+    <h2>Revise schedule</h2>
+    <p id="revisionSummary" style="color:#6B7280;font-size:13px;margin-bottom:12px"></p>
+    <div class="field"><label>Revision reason</label><textarea id="revisionReason" placeholder="Enter schedule revision reason"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelRevision" type="button">Cancel</button>
+      <button class="btn" id="confirmRevision" type="button">Revise Schedule</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var file = (location.pathname.split('/').pop() || '').toLowerCase();
+  var map = {'schedule-dpr.html':'schedule-management.html','schedule-dpr-page.html':'schedule-management.html','index.html':'home.html','organization.html':'home.html'};
+  file = map[file] || file;
+  document.querySelectorAll('.side .nav button').forEach(function (btn) {
+    var href = btn.getAttribute('data-href');
+    if (href.split('#')[0] === file) btn.classList.add('on');
+    btn.addEventListener('click', function () { window.location.href = href; });
+  });
+  window.API_BASE = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+})();
+</script>
+<script>
+const API = window.API_BASE;
+let editingTaskIndex = null;
+const tasks = JSON.parse(sessionStorage.getItem('scheduleTasks') || '[]');
+const tabButtons = document.querySelectorAll('.tab');
+const views = { list: document.querySelector('#listView'), gantt: document.querySelector('#ganttView'), dpr: document.querySelector('#dprView') };
+
+tabButtons.forEach(tab => tab.onclick = () => {
+  tabButtons.forEach(b => b.classList.remove('active'));
+  tab.classList.add('active');
+  Object.entries(views).forEach(([key, el]) => { if (el) el.classList.toggle('hidden', key !== tab.dataset.view); });
+  if (tab.dataset.view === 'gantt') renderGantt();
+  if (tab.dataset.view === 'dpr') { clearDprForm(); loadDprs(); }
+});
+
+document.querySelector('#addTaskBtn').onclick = () => {
+  editingTaskIndex = null;
+  document.querySelector('#taskForm').querySelector('h2').textContent = 'Add schedule task';
+  document.querySelector('#saveTask').textContent = 'Save Task';
+  ['taskCode','taskName','taskStart','taskEnd','actualStart','actualEnd','plannedQuantity','taskOwner'].forEach(id => { document.querySelector('#' + id).value = ''; });
+  document.querySelector('#taskWeight').value = '0';
+  document.querySelector('#taskType').value = 'measurable';
+  document.querySelector('#taskPriority').value = 'normal';
+  document.querySelector('#taskForm').classList.remove('hidden');
+};
+
+document.querySelector('#saveTask').onclick = () => {
+  const code = document.querySelector('#taskCode').value.trim();
+  const name = document.querySelector('#taskName').value.trim();
+  const start = document.querySelector('#taskStart').value;
+  const end = document.querySelector('#taskEnd').value;
+  if (!code || !name || !start || !end) { alert('Code, name, start and end are required.'); return; }
+  if (end < start) { alert('Invalid date range.'); return; }
+  if (tasks.some((task, index) => task.code === code && index !== editingTaskIndex)) { alert('Task code already exists.'); return; }
+  const weight = Number(document.querySelector('#taskWeight').value || 0);
+  if (weight < 0 || weight > 100) { alert('Baseline weight must be between 0 and 100.'); return; }
+  const updated = {
+    code, name,
+    type: document.querySelector('#taskType').value,
+    priority: document.querySelector('#taskPriority').value,
+    start, end,
+    actualStart: document.querySelector('#actualStart').value,
+    actualEnd: document.querySelector('#actualEnd').value,
+    planned: Number(document.querySelector('#plannedQuantity').value || 0),
+    completed: editingTaskIndex !== null && tasks[editingTaskIndex] ? tasks[editingTaskIndex].completed || 0 : 0,
+    progress: editingTaskIndex !== null && tasks[editingTaskIndex] ? tasks[editingTaskIndex].progress || 0 : 0,
+    weight,
+    owner: document.querySelector('#taskOwner').value.trim() || 'Unassigned',
+    status: editingTaskIndex !== null && tasks[editingTaskIndex] ? tasks[editingTaskIndex].status || 'planned' : 'planned'
+  };
+  if (editingTaskIndex !== null) { tasks[editingTaskIndex] = updated; alert('Task updated successfully.'); }
+  else { tasks.push(updated); alert('Task added successfully.'); }
+  editingTaskIndex = null;
+  sessionStorage.setItem('scheduleTasks', JSON.stringify(tasks));
+  document.querySelector('#taskForm').classList.add('hidden');
+  renderTasks();
+};
+
+function renderTasks() {
+  const rows = document.querySelector('#taskRows');
+  if (!tasks.length) {
+    rows.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#6B7280;padding:30px">No schedule tasks added</td></tr>';
+    updateWeighted(); return;
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  rows.innerHTML = tasks.map((task, index) => {
+    const overdue = task.end && task.end < today && (task.progress || 0) < 100;
+    return `<tr>
+      <td>${task.code}</td><td>${task.name}</td><td>${task.owner || 'Unassigned'}</td>
+      <td>${task.start} – ${task.end}<br><small style="color:#6B7280">Actual: ${task.actualStart || '—'} – ${task.actualEnd || '—'}</small></td>
+      <td><div class="progress"><b style="width:${task.progress || 0}%"></b></div></td>
+      <td><span class="status ${task.status === 'blocked' || overdue ? 'red' : 'green'}">${overdue ? 'Overdue' : task.status}</span></td>
+      <td><div class="menu-wrap">
+        <button class="menu-btn task-menu-btn" type="button" aria-label="Task actions">⋮</button>
+        <div class="menu task-menu">
+          <button type="button" class="edit-task" data-index="${index}">Edit Task</button>
+          <button type="button" class="delete-task danger" data-index="${index}">Delete Task</button>
+        </div>
+      </div></td>
+    </tr>`;
+  }).join('');
+  setupTaskMenus();
+  updateWeighted();
+}
+
+function setupTaskMenus() {
+  document.querySelectorAll('.task-menu-btn').forEach(button => button.onclick = event => {
+    event.stopPropagation();
+    const menu = button.nextElementSibling;
+    document.querySelectorAll('.menu.open').forEach(open => { if (open !== menu) open.classList.remove('open'); });
+    menu.classList.toggle('open');
+  });
+  document.querySelectorAll('.edit-task').forEach(button => button.onclick = event => {
+    event.stopPropagation();
+    const index = Number(button.dataset.index), task = tasks[index];
+    editingTaskIndex = index;
+    document.querySelector('#taskForm').querySelector('h2').textContent = task.name;
+    document.querySelector('#saveTask').textContent = 'Save Changes';
+    document.querySelector('#taskCode').value = task.code;
+    document.querySelector('#taskName').value = task.name;
+    document.querySelector('#taskType').value = task.type || 'measurable';
+    document.querySelector('#taskPriority').value = task.priority || 'normal';
+    document.querySelector('#taskStart').value = task.start || '';
+    document.querySelector('#taskEnd').value = task.end || '';
+    document.querySelector('#actualStart').value = task.actualStart || '';
+    document.querySelector('#actualEnd').value = task.actualEnd || '';
+    document.querySelector('#plannedQuantity').value = task.planned || 0;
+    document.querySelector('#taskWeight').value = task.weight || 0;
+    document.querySelector('#taskOwner').value = task.owner && task.owner !== 'Unassigned' ? task.owner : '';
+    document.querySelector('#taskForm').classList.remove('hidden');
+    document.querySelectorAll('.menu.open').forEach(menu => menu.classList.remove('open'));
+  });
+  document.querySelectorAll('.delete-task').forEach(button => button.onclick = event => {
+    event.stopPropagation();
+    const index = Number(button.dataset.index);
+    if (!confirm(`Delete task "${tasks[index].name}"?`)) return;
+    tasks.splice(index, 1);
+    sessionStorage.setItem('scheduleTasks', JSON.stringify(tasks));
+    renderTasks();
+    alert('Task deleted successfully.');
+  });
+}
+document.addEventListener('click', () => document.querySelectorAll('.menu.open').forEach(menu => menu.classList.remove('open')));
+
+function renderGantt() {
+  const grid = document.querySelector('#ganttRows');
+  if (!grid) return;
+  grid.innerHTML = tasks.length
+    ? tasks.map(t => `<div class="gantt-row"><strong>${t.name}</strong>${Array.from({length:12},(_,i)=>`<span>${i===0?'':''}</span>`).join('')}</div>`).join('')
+    : '<div style="padding:18px;color:#6B7280">No tasks in timeline</div>';
+}
+function updateWeighted() {
+  const total = tasks.reduce((sum, task) => sum + Number(task.weight || 0), 0);
+  const weighted = total ? tasks.reduce((sum, task) => sum + Number(task.weight || 0) * Number(task.progress || 0) / 100, 0) / total * 100 : 0;
+  document.querySelector('#weightedProgress').textContent = `Weighted progress: ${weighted.toFixed(1)}%`;
+}
+
+document.querySelector('#baselineBtn').onclick = () => {
+  if (!tasks.length) { alert('Add tasks before freezing a baseline.'); return; }
+  const totalWeight = tasks.reduce((sum, task) => sum + Number(task.weight || 0), 0);
+  if (totalWeight !== 100) { alert(`Baseline weights must total 100%. Current total: ${totalWeight}%`); return; }
+  document.querySelector('#baselineSummary').textContent = `Freeze ${tasks.length} schedule tasks as the approved baseline. This snapshot will be preserved for future revisions.`;
+  document.querySelector('#baselineReason').value = 'Initial approved baseline';
+  document.querySelector('#baselineModal').classList.add('open');
+};
+document.querySelector('#cancelBaseline').onclick = () => document.querySelector('#baselineModal').classList.remove('open');
+document.querySelector('#confirmBaseline').onclick = () => {
+  const reason = document.querySelector('#baselineReason').value.trim();
+  if (!reason) { alert('Approval reason is required.'); return; }
+  const snapshot = { tasks: JSON.parse(JSON.stringify(tasks)), reason, date: new Date().toISOString(), frozen: true };
+  sessionStorage.setItem('scheduleBaseline', JSON.stringify(snapshot));
+  const button = document.querySelector('#baselineBtn');
+  button.disabled = true; button.textContent = 'Baseline Frozen'; button.style.opacity = '.65';
+  document.querySelector('#baselineModal').classList.remove('open');
+  alert('Baseline frozen successfully.');
+};
+document.querySelector('#reviseBtn').onclick = () => {
+  if (!tasks.length) { alert('Add tasks before revising the schedule.'); return; }
+  const totalWeight = tasks.reduce((sum, task) => sum + Number(task.weight || 0), 0);
+  if (totalWeight !== 100) { alert(`Baseline weights must total 100%. Current total: ${totalWeight}%`); return; }
+  if (!sessionStorage.getItem('scheduleBaseline')) { alert('Freeze the baseline before creating a revision.'); return; }
+  document.querySelector('#revisionSummary').textContent = `Create revision for ${tasks.length} schedule tasks. The existing baseline and revision history will be preserved.`;
+  document.querySelector('#revisionReason').value = '';
+  document.querySelector('#revisionModal').classList.add('open');
+};
+document.querySelector('#cancelRevision').onclick = () => document.querySelector('#revisionModal').classList.remove('open');
+document.querySelector('#confirmRevision').onclick = () => {
+  const reason = document.querySelector('#revisionReason').value.trim();
+  if (!reason) { alert('Revision reason is required.'); return; }
+  const original = JSON.parse(sessionStorage.getItem('scheduleBaselineOriginal') || 'null');
+  if (!original) { const current = JSON.parse(sessionStorage.getItem('scheduleBaseline') || 'null'); if (current?.frozen) sessionStorage.setItem('scheduleBaselineOriginal', JSON.stringify(current)); }
+  const revisions = JSON.parse(sessionStorage.getItem('scheduleRevisions') || '[]');
+  const revision = { version: revisions.length + 1, tasks: JSON.parse(JSON.stringify(tasks)), reason, date: new Date().toISOString(), revision: true };
+  revisions.push(revision);
+  sessionStorage.setItem('scheduleRevisions', JSON.stringify(revisions));
+  sessionStorage.setItem('scheduleBaseline', JSON.stringify(revision));
+  const button = document.querySelector('#baselineBtn');
+  button.disabled = false; button.textContent = 'Freeze Baseline'; button.style.opacity = '1';
+  document.querySelector('#revisionModal').classList.remove('open');
+  alert(`Schedule revision ${revision.version} created successfully. Original baseline preserved.`);
+};
+const existingBaseline = JSON.parse(sessionStorage.getItem('scheduleBaseline') || 'null');
+if (existingBaseline?.frozen) { const button = document.querySelector('#baselineBtn'); button.disabled = true; button.textContent = 'Baseline Frozen'; button.style.opacity = '.65'; }
+renderTasks(); renderGantt();
+document.querySelector('#backToProjects').addEventListener('click', () => { window.location.href = 'projects.html'; });
+
+const dprToken = () => sessionStorage.getItem('cmsApiToken');
+async function saveDpr(submit) {
+  const projectId = Number(document.querySelector('#dprProjectId').value || sessionStorage.getItem('cmsSelectedProjectId') || 0);
+  const workDate = document.querySelector('#dprDate').value;
+  const shift = document.querySelector('#dprShift').value;
+  if (!projectId || !workDate) { alert('Project ID and work date are required.'); return; }
+  const idempotencyKey = 'dpr-' + projectId + '-' + workDate + '-' + shift;
+  try {
+    const response = await fetch(API + '/dprs', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + dprToken() }, body: JSON.stringify({ projectId, workDate, shift, weather: document.querySelector('#dprWeather').value, activities: document.querySelector('#dprActivities').value, completedQuantity: Number(document.querySelector('#dprQuantity').value || 0), remarks: document.querySelector('#dprRemarks').value, submit, idempotencyKey }) });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'DPR could not be saved');
+    alert(submit ? 'DPR submitted successfully.' : 'DPR draft saved successfully.');
+    await loadDprs();
+  } catch (error) { alert(error.message); }
+}
+document.querySelector('#saveDprDraft').onclick = () => saveDpr(false);
+document.querySelector('#submitDpr').onclick = () => saveDpr(true);
+
+async function loadDprs() {
+  const projectId = Number(document.querySelector('#dprProjectId')?.value || sessionStorage.getItem('cmsSelectedProjectId') || 0);
+  if (!projectId) return;
+  try {
+    const response = await fetch(API + '/dprs?projectId=' + projectId, { headers: { Authorization: 'Bearer ' + dprToken() } });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'DPR load failed');
+    const rows = document.querySelector('#dprRows');
+    rows.innerHTML = body.data?.length
+      ? body.data.map(dpr => `<tr><td>${dpr.work_date}</td><td>${dpr.shift}</td><td>${dpr.activities || '—'}</td><td>${dpr.completed_quantity}</td><td>${dpr.state}</td><td>${dpr.state === 'submitted' ? `<button class="btn secondary dprApprove" data-id="${dpr.id}" type="button">Approve</button>` : '—'}</td></tr>`).join('')
+      : '<tr><td colspan="6" style="text-align:center;color:#6B7280;padding:30px">No DPRs added</td></tr>';
+    document.querySelectorAll('.dprApprove').forEach(button => button.onclick = async () => {
+      try {
+        const review = await fetch(API + '/dprs/' + button.dataset.id + '/review', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + dprToken() }, body: JSON.stringify({ decision: 'approved' }) });
+        const result = await review.json().catch(() => ({}));
+        if (!review.ok) throw new Error(result.error?.message || 'DPR approval failed');
+        await loadDprs(); alert('DPR approved successfully.');
+      } catch (error) { alert(error.message); }
+    });
+  } catch (error) { alert(error.message); }
+}
+function clearDprForm() {
+  const selectedProjectId = Number(sessionStorage.getItem('cmsSelectedProjectId') || 0);
+  const projectInput = document.querySelector('#dprProjectId');
+  if (projectInput) projectInput.value = selectedProjectId || projectInput.value || '';
+  document.querySelector('#dprDate').value = new Date().toISOString().slice(0, 10);
+  document.querySelector('#dprShift').value = 'day';
+  document.querySelector('#dprWeather').value = '';
+  document.querySelector('#dprActivities').value = '';
+  document.querySelector('#dprQuantity').value = '';
+  document.querySelector('#dprRemarks').value = '';
+}
+document.querySelector('#clearDpr').onclick = clearDprForm;
+const selectedProjectId = sessionStorage.getItem('cmsSelectedProjectId');
+if (selectedProjectId && document.querySelector('#dprProjectId')) document.querySelector('#dprProjectId').value = selectedProjectId;
+document.querySelector('#dprProjectId')?.addEventListener('change', loadDprs);
+clearDprForm(); loadDprs();
+</script>
+</body>
+</html>

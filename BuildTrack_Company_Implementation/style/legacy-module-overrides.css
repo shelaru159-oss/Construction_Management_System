@@ -1,0 +1,6 @@
+/* Shared overrides for the legacy module placeholder pages. */
+body{background:#F3F4F6!important;color:#111827!important}
+.side{background:#111827!important}
+.logo i,.nav button:hover,.nav button.on,.btn{background:#111827!important;color:#FFFFFF!important}
+.card{background:#FFFFFF!important;border-color:#E5E7EB!important}
+.empty{color:#6B7280!important}

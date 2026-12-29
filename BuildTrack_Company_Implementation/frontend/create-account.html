@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="auth-forms.css">
+<title>Create Account | BuildTrack CMS</title>
+</head>
+<body class="create-account-page">
+<div class="card">
+  <div class="brand">
+    <svg class="logo-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="40" height="40" rx="9" fill="#111827"/>
+      <rect x="8" y="24" width="6" height="8" rx="1" fill="#4FB898"/>
+      <rect x="17" y="17" width="6" height="15" rx="1" fill="#4FB898"/>
+      <rect x="26" y="11" width="6" height="21" rx="1" fill="#4FB898"/>
+      <path d="M11 15l4-4 4 4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>BuildTrack CMS</span>
+  </div>
+  <p class="subtitle">Create a new account</p>
+  <form id="createForm">
+    <div class="field"><label for="name">Full name</label><input id="name" type="text" required placeholder="Enter full name"></div>
+    <div class="field"><label for="email">Email</label><input id="email" type="email" required placeholder="Enter email"></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" minlength="8" required placeholder="Minimum 8 characters"></div>
+    <div class="field"><label for="role">Role</label>
+      <select id="role" required>
+        <option value="">Select role</option>
+        <option>Company Admin / Owner</option>
+        <option>Project Manager</option>
+        <option>Site Engineer / Supervisor</option>
+        <option>Purchase Manager</option>
+        <option>Storekeeper</option>
+        <option>Accountant</option>
+        <option>Quality / Safety Officer</option>
+        <option>Contractor / Client</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" id="backLogin" type="button">Back to Login</button>
+      <button class="btn primary" type="submit">Create Account</button>
+    </div>
+    <div class="success" id="success">Account created successfully.</div>
+  </form>
+</div>
+<script>
+const API = ['', '80', '8080'].indexOf(location.port) !== -1 ? '/api/v1' : 'http://127.0.0.1:3001/api/v1';
+const form = document.querySelector('#createForm');
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const account = {
+    name: document.querySelector('#name').value.trim(),
+    email: document.querySelector('#email').value.trim(),
+    password: document.querySelector('#password').value,
+    role: document.querySelector('#role').value
+  };
+  if (!account.name || !account.email || account.password.length < 8 || !account.role) {
+    alert('Enter name, email, role and a password of at least 8 characters.'); return;
+  }
+  try {
+    const response = await fetch(API + '/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(account)
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error?.message || 'Account creation failed');
+    sessionStorage.setItem('cmsLoginEmail', account.email);
+    sessionStorage.setItem('cmsLoginRole', body.user.role);
+    window.location.href = 'login.html';
+  } catch (error) { alert(error.message); }
+});
+document.querySelector('#backLogin').addEventListener('click', () => window.location.href = 'login.html');
+</script>
+</body>
+</html>

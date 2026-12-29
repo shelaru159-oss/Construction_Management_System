@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOQ & Budget | BuildTrack CMS</title>
+<link rel="stylesheet" href="boq-budget.css">
+<link rel="stylesheet" href="boq-budget-page.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"></span>BuildTrack CMS</div>
+    <nav class="nav">
+      <a href="home.html">Dashboard</a><a href="projects.html">Projects</a>
+      <a href="schedule-dpr-page.html">Schedule &amp; DPR</a><a class="active" href="boq-budget-page.html">BOQ &amp; Budget</a>
+      <a href="procurement.html">Procurement</a><a href="stores-stock.html">Stores &amp; Stock</a>
+      <a href="labour-equipment.html">Labour &amp; Equipment</a><a href="contractors.html">Contractors</a>
+      <a href="billing-payments.html">Billing &amp; Payments</a><a href="quality-safety.html">Quality &amp; Safety</a>
+      <a href="documents.html">Documents</a><a href="reports.html">Reports</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <h1>BOQ &amp; Budget</h1>
+      <div class="top-actions"><input class="search" placeholder="Search BOQ or budget…"><button class="btn">+ Add BOQ</button></div>
+    </header>
+    <section class="summary">
+      <div class="stat"><small>Original approved budget</small><strong id="originalBudget">₹0</strong></div>
+      <div class="stat"><small>Current approved budget</small><strong id="currentBudget">₹0</strong></div>
+      <div class="stat"><small>Available budget</small><strong id="availableBudget">₹0</strong></div>
+      <div class="stat"><small>Forecast final cost</small><strong id="forecastCost">₹0</strong></div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-view="boqView">BOQ Estimate</button>
+      <button class="tab" data-view="variationView">Variations</button>
+      <button class="tab" data-view="purchaseView">Purchase Check</button>
+      <button class="tab" data-view="metricsView">Budget Metrics</button>
+    </div>
+
+    <section class="card" id="boqView">
+      <h2>Estimate / BOQ</h2>
+      <div class="form-grid">
+        <div class="field"><label>Estimate name</label><input id="estimateName" placeholder="Initial estimate"></div>
+        <div class="field"><label>Estimate type</label><select id="estimateType"><option value="internal">Internal cost estimate</option><option value="contract">Client contract BOQ</option></select></div>
+        <div class="field"><label>Item code</label><input id="boqCode" placeholder="BOQ-001"></div>
+        <div class="field"><label>Description</label><input id="boqDescription" placeholder="Description"></div>
+        <div class="field"><label>Unit</label><input id="boqUnit" placeholder="m3 / m2 / Nos"></div>
+        <div class="field"><label>Quantity</label><input id="boqQuantity" type="number" min="0" step="0.001"></div>
+        <div class="field"><label>Unit rate</label><input id="boqRate" type="number" min="0" step="0.0001"></div>
+        <div class="field"><label>Section</label><input id="boqSection" placeholder="Section"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" id="addBoqLine">Add BOQ Line</button><button class="btn" id="approveEstimate">Approve Estimate</button></div>
+      <table style="margin-top:16px"><thead><tr><th>Code</th><th>Description</th><th>Quantity</th><th>Rate</th><th>Amount</th><th>Status</th></tr></thead><tbody id="boqRows"><tr><td colspan="6" style="text-align:center;color:#6B7280;padding:24px">No BOQ lines</td></tr></tbody></table>
+    </section>
+
+    <section class="card hidden" id="variationView">
+      <h2>Variation orders</h2>
+      <div class="form-grid">
+        <div class="field"><label>Variation number</label><input id="variationNo" placeholder="VO-001"></div>
+        <div class="field"><label>Reason</label><input id="variationReason" placeholder="Reason"></div>
+        <div class="field"><label>Cost impact</label><input id="variationCost" type="number" step="0.01" value="0"></div>
+        <div class="field"><label>Contract value impact</label><input id="variationContract" type="number" step="0.01" value="0"></div>
+        <div class="field"><label>Quantity change</label><input id="variationQuantity" type="number" step="0.001" value="0"></div>
+        <div class="field"><label>Rate change</label><input id="variationRate" type="number" step="0.0001" value="0"></div>
+        <div class="field"><label>Time impact (days)</label><input id="variationDays" type="number" value="0"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="createVariation">Create Variation</button></div>
+      <table style="margin-top:16px"><thead><tr><th>Variation</th><th>Reason</th><th>Cost impact</th><th>Contract impact</th><th>Status</th></tr></thead><tbody id="variationRows"><tr><td colspan="5" style="text-align:center;color:#6B7280;padding:24px">No variations</td></tr></tbody></table>
+    </section>
+
+    <section class="card hidden" id="purchaseView">
+      <h2>Purchase budget check</h2>
+      <div class="form-grid"><div class="field"><label>Purchase amount</label><input id="purchaseAmount" type="number" min="0" step="0.01"></div><div class="field"><label>PO number</label><input id="poNumber" placeholder="PO-0001"></div></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="checkPurchase">Check Budget</button></div>
+      <div id="purchaseResult" style="margin-top:16px;padding:12px;border:1px solid #E5E7EB;border-radius:8px;color:#6B7280">Enter a purchase amount to check available budget.</div>
+    </section>
+
+    <section class="card hidden" id="metricsView">
+      <h2>Budget metrics</h2>
+      <div class="metric-grid">
+        <div class="metric"><small>Approved variations</small><strong id="approvedVariations">₹0</strong></div>
+        <div class="metric"><small>Actual cost</small><strong id="actualCost">₹0</strong></div>
+        <div class="metric"><small>Open commitment</small><strong id="openCommitment">₹0</strong></div>
+        <div class="metric"><small>Budget variance</small><strong id="budgetVariance">₹0</strong></div>
+        <div class="metric"><small>Forecast variance</small><strong id="forecastVariance">₹0</strong></div>
+        <div class="metric"><small>Rounding scale</small><strong id="roundingScale">2 decimals</strong></div>
+        <div class="metric"><small>Tax policy</small><strong id="taxPolicy" style="font-size:12px">Accounts confirmation required</strong></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Set project budget</h2>
+      <div class="form-grid">
+        <div class="field"><label>Project ID</label><input id="budgetProjectId" type="number" min="1"></div>
+        <div class="field"><label>Approved budget</label><input id="approvedBudgetInput" type="number" min="0" step="0.01"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="setProjectBudget">Save Budget</button></div>
+    </section>
+  </main>
+</div>
+<script>
+const boq=JSON.parse(sessionStorage.getItem('boqLines')||'[]');
+const variations=JSON.parse(sessionStorage.getItem('budgetVariations')||'[]');
+let metrics={originalBudget:0,currentBudget:0,availableBudget:0,forecastCost:0,approvedVariations:0,actualCost:0,openCommitment:0,budgetVariance:0,forecastVariance:0};
+
+document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');['boqView','variationView','purchaseView','metricsView'].forEach(id=>document.querySelector('#'+id).classList.toggle('hidden',id!==tab.dataset.view));});
+
+document.querySelector('#addBoqLine').onclick=()=>{
+  const code=document.querySelector('#boqCode').value.trim(),description=document.querySelector('#boqDescription').value.trim(),unit=document.querySelector('#boqUnit').value.trim(),quantity=Number(document.querySelector('#boqQuantity').value||0),rate=Number(document.querySelector('#boqRate').value||0);
+  if(!code||!description||!unit||quantity<0||rate<0){alert('Enter valid BOQ code, description, unit, quantity and rate.');return}
+  const amount=Number((quantity*rate).toFixed(2));boq.push({code,description,quantity,rate,amount,status:'draft'});sessionStorage.setItem('boqLines',JSON.stringify(boq));renderBoq();metrics.currentBudget=boq.reduce((sum,line)=>sum+line.amount,0);metrics.originalBudget=metrics.originalBudget||metrics.currentBudget;metrics.availableBudget=metrics.currentBudget-metrics.actualCost-metrics.openCommitment;renderMetrics();
+};
+function renderBoq(){document.querySelector('#boqRows').innerHTML=boq.length?boq.map(line=>`<tr><td>${line.code}</td><td>${line.description}</td><td>${line.quantity}</td><td>₹${line.rate.toFixed(4)}</td><td>₹${line.amount.toFixed(2)}</td><td>${line.status}</td></tr>`).join(''):'<tr><td colspan="6" style="text-align:center;color:#6B7280;padding:24px">No BOQ lines</td></tr>';}
+
+document.querySelector('#approveEstimate').onclick=()=>{if(!boq.length){alert('Add at least one BOQ line before approval.');return}boq.forEach(line=>line.status='approved');sessionStorage.setItem('boqLines',JSON.stringify(boq));renderBoq();alert('Estimate approved and BOQ baseline locked.');};
+
+document.querySelector('#createVariation').onclick=()=>{const no=document.querySelector('#variationNo').value.trim(),reason=document.querySelector('#variationReason').value.trim();if(!no||!reason){alert('Variation number and reason are required.');return}const variation={no,reason,cost:Number(document.querySelector('#variationCost').value||0),contract:Number(document.querySelector('#variationContract').value||0),quantity:Number(document.querySelector('#variationQuantity').value||0),rate:Number(document.querySelector('#variationRate').value||0),days:Number(document.querySelector('#variationDays').value||0),status:'draft'};variations.push(variation);sessionStorage.setItem('budgetVariations',JSON.stringify(variations));renderVariations();};
+function renderVariations(){document.querySelector('#variationRows').innerHTML=variations.length?variations.map(v=>`<tr><td>${v.no}</td><td>${v.reason}</td><td>₹${v.cost.toFixed(2)}</td><td>₹${v.contract.toFixed(2)}</td><td>${v.status}</td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:#6B7280;padding:24px">No variations</td></tr>';}
+
+document.querySelector('#checkPurchase').onclick=()=>{const amount=Number(document.querySelector('#purchaseAmount').value||0),po=document.querySelector('#poNumber').value.trim();if(amount<0||(!po&&!amount)){alert('Enter PO number and purchase amount.');return}const allowed=amount<=metrics.availableBudget;const result=document.querySelector('#purchaseResult');result.innerHTML=allowed?`<strong class="allowed">Allowed</strong> — Available: ₹${metrics.availableBudget.toFixed(2)}. Remaining after PO: ₹${(metrics.availableBudget-amount).toFixed(2)}.`:`<strong class="blocked">Approval block</strong> — Purchase exceeds available budget. Available: ₹${metrics.availableBudget.toFixed(2)}.`;};
+
+document.querySelector('#setProjectBudget').onclick=async()=>{const projectId=Number(document.querySelector('#budgetProjectId').value||0),budget=Number(document.querySelector('#approvedBudgetInput').value||-1);if(projectId<1||budget<0){alert('Project ID and non-negative budget are required.');return}const token=sessionStorage.getItem('cmsApiToken');try{const response=await fetch('http://127.0.0.1:3001/api/v1/projects/'+projectId+'/budget',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({budget,reason:'Project Manager budget setting'})});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error?.message||'Budget update failed');alert('Project budget saved successfully.');}catch(e){alert(e.message)};
+};
+
+function renderMetrics(){document.querySelector('#originalBudget').textContent=`₹${metrics.originalBudget.toFixed(2)}`;document.querySelector('#currentBudget').textContent=`₹${metrics.currentBudget.toFixed(2)}`;document.querySelector('#availableBudget').textContent=`₹${metrics.availableBudget.toFixed(2)}`;document.querySelector('#forecastCost').textContent=`₹${metrics.forecastCost.toFixed(2)}`;document.querySelector('#approvedVariations').textContent=`₹${metrics.approvedVariations.toFixed(2)}`;document.querySelector('#actualCost').textContent=`₹${metrics.actualCost.toFixed(2)}`;document.querySelector('#openCommitment').textContent=`₹${metrics.openCommitment.toFixed(2)}`;document.querySelector('#budgetVariance').textContent=`₹${metrics.budgetVariance.toFixed(2)}`;document.querySelector('#forecastVariance').textContent=`₹${metrics.forecastVariance.toFixed(2)}`;}
+renderBoq();renderVariations();renderMetrics();
+</script>
+</body>
+</html>
